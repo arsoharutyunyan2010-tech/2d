@@ -100,13 +100,13 @@
   <label>Ձայնի ուժգնություն</label><input type="range" id="volume" min="0" max="1" step="0.05" style="width:100%">
 
   <h3>Երաժշտություն (ֆոն)</h3>
-  <label class="chk"><input type="checkbox" id="musicOn"> Ֆոնային երաժշտություն</label>
-  <label>Թրեք</label><select id="musicTrack"></select>
-  <label>Երաժշտության ուժգնություն</label><input type="range" id="musicVol" min="0" max="1" step="0.05" style="width:100%">
-  <label>Կամ դիր քո mp3-ները (փլեյլիստ, հերթով)</label>
-  <div class="row"><input type="file" id="musicFiles" accept="audio/*" multiple><button class="b" id="musicClr" style="flex:.4">Ջնջել</button></div>
+  <h3>🎵 Երաժշտություն (քո mp3-ները)</h3>
+  <label class="chk"><input type="checkbox" id="musicOn"> Ֆոնային երաժշտություն միացված</label>
+  <div class="row"><input type="file" id="musicFiles" accept="audio/*,audio/mpeg,audio/mp4,.mp3,.m4a,.wav,.ogg,.aac" multiple><button class="b" id="musicClr" style="flex:.4">Ջնջել</button></div>
   <div class="hint" id="musicSt"></div>
-  <div class="hint">Մնացել են միայն 3 թրեքները՝ «Ela Dance — Sobe no Baile», «Ay Toma Toma», «Ela Poch Poch»։ Դրանք բրաուզերում են սինթեզվում (ոչ մի ձայնագրություն, ոչ մի ինտերնետ)՝ նույն ոճով/ռիթմով, այնպես որ TikTok-ը դրանք չի mute-ի։ Եթե ուզում ես հենց օրիգինալ երգը՝ ներբեռնիր քո mp3-ը ներքևի դաշտով (իրավունքը՝ քոնը)։</div>
+  <label>Ո՞րն հնչի</label><select id="musicTrack"></select>
+  <label>Երաժշտության ուժգնություն</label><input type="range" id="musicVol" min="0" max="1" step="0.05" style="width:100%">
+  <div class="hint">Ընտրիր մի քանի mp3 (կամ մեկը) → երգը կհնչի անմիջապես և կպահվի հեռախոսում, այնպես որ հաջորդ անգամ նորից դնելու կարիք չկա։ «Բոլորը հերթով» = մեկը մյուսի հետևից, առանձին երգ ընտրելիս՝ այն անվերջ կրկնվում է։ Չեմպիոնի մեղեդին (սինթեզ) մնացել է անփոփոխ։</div>
 
 
   <h3>Կապ TikTok LIVE-ի հետ</h3>
@@ -148,7 +148,7 @@ const DEFAULTS = {
   right: { name:"RONALDO", num:"7",  c1:"#D0202E", c2:"#0b6b3a", stripes:false, gifts:"Rose = 1\nRosa = 8", final:"Leon the Kitten" },
   ko:24, superAt:8, lang:"en", autoRestart:true, endPause:0.35,
   chatVotes:true, chatL:"10", chatR:"7", chatEvery:5, chatCooldown:0,
-  fill:false, sound:true, volume:0.6, musicOn:true, musicTrack:0, musicVol:0.45, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY
+  fill:false, sound:true, volume:0.6, musicOn:true, musicTrack:0, musicPick:-1, musicVol:0.45, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY
 };
 const KEY = "mvr_cfg_v3";
 let cfg = JSON.parse(JSON.stringify(DEFAULTS));
@@ -371,27 +371,8 @@ function mPad(t,freqs,dur,vol){
   lp.connect(g); g.connect(musicGain);
   freqs.forEach((f,i)=>{ const o=a.createOscillator(); o.type="sawtooth"; o.frequency.value=f; o.detune.value=(i-1)*7; o.connect(lp); o.start(t); o.stop(t+dur+0.03); });
 }
-const TRACKS=[
- // 1) «Ela dance ela sobe no baile» — baile funk / tamborzão ոճով (սինթեզ)
- {name:"Ela Dance — Sobe no Baile", file:"assets/music/ela-dance.mp3", bpm:130, h:"x.xXx.xXx.xXx.xX",
-  k:[[0,.9],[3,.7],[6,.62],[8,.88],[11,.66],[14,.6]],
-  s:[[4,.28],[12,.3]],
-  b:[[0,33,1.2,.5],[3,40,1,.42],[6,31,1,.4],[8,33,1.2,.5],[11,38,1,.4],[14,28,1,.42]],
-  m:[[2,74,.8,.1],[5,70,.8,.09],[9,77,.8,.1],[13,72,.8,.09]],
-  p:[[0,[57,60,64],4,.06]] },
- // 2) «Ay toma toma toma» — dembow / reggaeton ոճով
- {name:"Ay Toma Toma", file:"assets/music/ay-toma-toma.mp3", bpm:96, h:"..x...x...x...x.",
-  k:[[0,.85],[6,.7],[8,.8],[14,.62]],
-  s:[[3,.3],[7,.24],[11,.3],[15,.24]],
-  b:[[0,31,1.6,.5],[3,31,1.2,.4],[8,33,1.6,.48],[11,31,1.2,.4]],
-  m:[[0,69,1,.12,"triangle"],[4,72,1,.1,"triangle"],[8,69,1,.12,"triangle"],[12,76,1,.1,"triangle"]] },
- // 3) «Ela poch poch» — funk ոճով
- {name:"Ela Poch Poch", file:"assets/music/ela-poch-poch.mp3", bpm:132, h:"xXxXxXxXxXxXxXxX",
-  k:[[0,.92],[4,.66],[7,.6],[8,.9],[12,.66],[15,.58]],
-  s:[[2,.26],[6,.24],[10,.26],[14,.24]],
-  b:[[0,31,1,.5],[2,31,.8,.4],[6,38,.8,.42],[8,31,1,.5],[10,29,.8,.4],[14,36,.8,.42]],
-  m:[[1,76,.6,.09],[5,74,.6,.09],[9,72,.6,.09],[13,70,.6,.09]] }
-];
+const TRACKS=[];   // 🎵 ներկառուցված երգեր ՉԿԱՆ — հնչում են միայն քո իսկ mp3-ները
+
 function mkSeq(d){
   const h=d.h||"";
   return (s,t,sd)=>{
@@ -404,7 +385,6 @@ function mkSeq(d){
     for(const x of d.p||[]) if(x[0]===s) mPad(t,x[1].map(mFreq),x[2]*sd,x[3]);
   };
 }
-TRACKS.forEach(t=>{ t.seq=mkSeq(t); });
 // 🏆 Չեմպիոնի երաժշտությունը (հաղթական, սինթեզ) — չկա ընտրացանկում, հնչում է միայն խաղի ավարտին
 const FINAL_TRACK = { name:"Չեմպիոն", bpm:104, h:"X..xX..xX..xX..x",
   k:[[0,.9],[4,.55],[8,.82],[12,.55]],
@@ -415,43 +395,11 @@ const FINAL_TRACK = { name:"Չեմպիոն", bpm:104, h:"X..xX..xX..xX..x",
 FINAL_TRACK.seq=mkSeq(FINAL_TRACK);
 let musChampion=false;
 
-/* 🎵 Իսկական երգերը՝ /assets/music/*.mp3 (եթե ֆայլը չկա՝ օգտագործվում է սինթեզը) */
-const trackBuf=new Map();   // file -> AudioBuffer | "loading" | "err"
-let trackSrc=null;
-function curTrack(){ const i=Math.min(Math.max(0,Number(cfg.musicTrack)||0), TRACKS.length-1); return TRACKS[i]; }
-function stopTrackAudio(){ try{ if(trackSrc){ trackSrc.onended=null; trackSrc.stop(); } }catch(e){} trackSrc=null; }
-function loadTrackBuf(tr){
-  if(!tr || !tr.file || trackBuf.has(tr.file)) return;
-  trackBuf.set(tr.file,"loading");
-  try{
-    fetch(tr.file,{cache:"force-cache"}).then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.arrayBuffer(); })
-      .then(b=>{ const a=audio(); if(!a) throw new Error("no audio"); return new Promise((res,rej)=>a.decodeAudioData(b,res,rej)); })
-      .then(buf=>{ trackBuf.set(tr.file,buf); if(curTrack()===tr && !musChampion && cfg.musicOn) playTrackAudio(); })
-      .catch(()=>{ trackBuf.set(tr.file,"err"); });
-  }catch(e){ trackBuf.set(tr.file,"err"); }
-}
-function playTrackAudio(){
-  stopTrackAudio();
-  if(!cfg.musicOn || musChampion || !musicGain || !ac) return false;
-  const tr=curTrack(); if(!tr || !tr.file) return false;
-  const b=trackBuf.get(tr.file);
-  if(!b || b==="loading" || b==="err"){ if(!b) loadTrackBuf(tr); return false; }
-  try{
-    const src=ac.createBufferSource(); src.buffer=b; src.loop=true; src.connect(musicGain); src.start(0,0);
-    trackSrc=src; return true;
-  }catch(e){ return false; }
-}
 function musicTick(){
   if(!musicGain||!ac) return;
   if(ac.state!=="running"){ musNext=0; return; }
-  const cur = curTrack();
-  if(!musChampion && cur && cur.file){
-    const st=trackBuf.get(cur.file);
-    if(st==null){ loadTrackBuf(cur); musNext=0; return; }
-    if(st==="loading"){ musNext=0; return; }
-    if(st!=="err"){ if(!trackSrc) playTrackAudio(); musNext=0; return; }
-  }
-  const tr = musChampion ? FINAL_TRACK : (cur||TRACKS[0]);
+  if(!musChampion) return;          // սինթեզը միայն չեմպիոնի երաժշտության համար է
+  const tr=FINAL_TRACK;
   const sd=(60/tr.bpm)/4, now=ac.currentTime;
   if(!musNext||musNext<now) musNext=now+0.02;
   while(musNext<now+0.3){ tr.seq(musStep,musNext,sd); musStep=(musStep+1)%16; musNext+=sd; }
@@ -459,14 +407,19 @@ function musicTick(){
 function playMp3(){
   if(!mp3s.length||!musicGain||!ac) return;
   try{ if(mp3Src){ mp3Src.onended=null; mp3Src.stop(); } }catch(e){}
-  const s=ac.createBufferSource(); s.buffer=mp3s[mp3Idx%mp3s.length]; s.connect(musicGain);
-  s.onended=()=>{ mp3Idx++; playMp3(); };
+  const pick=Number(cfg.musicPick);
+  const one=(pick>=0 && pick<mp3s.length) ? pick : -1;
+  const idx = one>=0 ? one : (mp3Idx%mp3s.length);
+  if(one<0) mp3Idx=idx+1;
+  const s=ac.createBufferSource(); s.buffer=mp3s[idx]; s.connect(musicGain);
+  if(one>=0){ s.loop=true; }                      // ընտրված երգը՝ անվերջ կրկնվող
+  else { s.onended=()=>{ playMp3(); }; }           // «բոլորը հերթով»
   s.start(); mp3Src=s;
 }
 function musicStop(){
   if(musTimer){ clearInterval(musTimer); musTimer=null; }
   try{ if(mp3Src){ mp3Src.onended=null; mp3Src.stop(); } }catch(e){}
-  stopTrackAudio(); mp3Src=null; musStep=0; musNext=0;
+  mp3Src=null; musStep=0; musNext=0;
 }
 function musicStart(){
   musicStop();
@@ -475,14 +428,11 @@ function musicStart(){
   if(!musicGain){ musicGain=a.createGain(); musicGain.connect(master); }
   try{ musicGain.gain.cancelScheduledValues(a.currentTime); musicGain.gain.value=cfg.musicVol; }catch(e){}
   if(musChampion){ musTimer=setInterval(musicTick,40); return; }
-  const tr=curTrack();
-  if(tr && tr.file){ playTrackAudio(); musTimer=setInterval(musicTick,40); return; }
-  if(mp3s.length) playMp3(); else musTimer=setInterval(musicTick,40);
+  if(mp3s.length) playMp3();
 }
 // 🏆 Անմիջապես անջատում է հնչող 3 թրեքներից որևէ մեկը և միացնում չեմպիոնի երաժշտությունը
 function championMusic(){
   musChampion=true; musStep=0; musNext=0;
-  stopTrackAudio();
   try{ if(mp3Src){ mp3Src.onended=null; mp3Src.stop(); } }catch(e){}
   mp3Src=null;
   if(musTimer){ clearInterval(musTimer); musTimer=null; }
@@ -796,12 +746,12 @@ window.mvrHandle = handle; // for testing
 window.mvrDbg = {   // թեստերի համար (չի ազդում խաղի վրա)
   get phase(){return phase}, get winner(){return winner}, get series(){return series.slice()},
   get scores(){return [R[0].score,R[1].score]}, get finalDone(){return finalDone}, get finalT(){return finalT},
-  get roundNo(){return roundNo}, get cfg(){return cfg}, get tracks(){return TRACKS.map(t=>t.name)},
+  get roundNo(){return roundNo}, get cfg(){return cfg}, get tracks(){return MP3NAMES.slice()},
   get finalSrc(){return FINAL_SRC}, get L(){return L()}, newRound:()=>newRound(), finalTeamFor,
-  get musChampion(){return musChampion}, get finalTrack(){return FINAL_TRACK.name}, get trackNames(){return TRACKS.map(t=>t.name)},
+  get musChampion(){return musChampion}, get finalTrack(){return FINAL_TRACK.name}, get trackNames(){return MP3NAMES.slice()},
   get partsN(){return parts.length}, get pendingN(){return pending.length}, get popsN(){return pops.length}, get logN(){return wsLog.length},
-  get trackFiles(){return TRACKS.map(t=>t.file||null)},
-  get bufState(){return [...trackBuf.entries()].map(([k,v])=>k+":"+(typeof v==="string"?v:"buffer"))},
+  get mp3Count(){return mp3s.length}, get mp3Names(){return MP3NAMES.slice()},
+  musAdd:(f)=>musAdd(f), restoreMusic:()=>restoreMusic(),
   musicStart:()=>musicStart(), championMusic:()=>championMusic(), normalMusic:()=>normalMusic()
 };
 window.mvrClips = ()=>clipBuf.map(c=>c?+c.buf.duration.toFixed(2):null);
@@ -1442,7 +1392,7 @@ function updStatus(){ const m={on:"🟢 միացված է, նվերները գա
 }
 const binds=[["l_name","left.name"],["l_num","left.num"],["l_c1","left.c1"],["l_c2","left.c2"],["l_stripes","left.stripes"],["l_gifts","left.gifts"],
   ["r_name","right.name"],["r_num","right.num"],["r_c1","right.c1"],["r_c2","right.c2"],["r_stripes","right.stripes"],["r_gifts","right.gifts"],
-  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["fill","fill"],["l_final","left.final"],["r_final","right.final"],["sound","sound"],["volume","volume"],["musicOn","musicOn"],["musicTrack","musicTrack"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
+  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["fill","fill"],["l_final","left.final"],["r_final","right.final"],["sound","sound"],["volume","volume"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
 const getP=(p)=>p.split(".").reduce((o,kk)=>o[kk],cfg);
 const setP=(p,v)=>{ const ks=p.split("."), last2=ks.pop(); ks.reduce((o,kk)=>o[kk],cfg)[last2]=v; };
 function fillForm(){ sndUI(); for(const [id,p] of binds){ const el=$(id), v=getP(p); if(el.type==="checkbox") el.checked=!!v; else el.value=v; } $("demo").checked=demoOn; updStatus(); }
@@ -1451,7 +1401,6 @@ for(const [id,p] of binds){
   el.addEventListener(el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input", ()=>{
     let v = el.type==="checkbox" ? el.checked : el.value;
     if(el.type==="number"||el.type==="range") v=parseFloat(v)||0;
-    if(p==="musicTrack") v=parseInt(v,10)||0;
     if(p==="left.name"||p==="right.name") v=String(v).toUpperCase();
     setP(p,v); saveCfg(); rebuildRules();
   });
@@ -1468,16 +1417,33 @@ for(const [t,id] of [[0,"l"],[1,"r"]]){
 }
 /* ---- music UI ---- */
 if($("chatL")) $("chatL").addEventListener("input",()=>{ const e=$("chatEx"); if(e) e.textContent=$("chatL").value||"10"; });
-$("musicTrack").innerHTML = TRACKS.map((t,i)=>`<option value="${i}">${i+1}. ${t.name}</option>`).join("");
+function musFilesUI(){
+  const sel=$("musicTrack"); if(!sel) return;
+  const cur=Number(cfg.musicPick);
+  let html='<option value="-1">Բոլորը հերթով</option>';
+  MP3NAMES.forEach((n,i)=>{ html+='<option value="'+i+'">'+(i+1)+". "+String(n).replace(/[<>&]/g,"")+'</option>'; });
+  sel.innerHTML=html;
+  sel.value=(cur>=0 && cur<MP3NAMES.length)?String(cur):"-1";
+}
 function musUI(){
   const b=$("mus");
-  if(cfg.musicOn){ b.textContent="🎵 "+(TRACKS[Number(cfg.musicTrack)||0]||TRACKS[0]).name; b.classList.remove("off"); }
-  else { b.textContent="🔇 Երաժշտ."; b.classList.add("off"); }
-  $("musicOn").checked=!!cfg.musicOn; $("musicTrack").value=Number(cfg.musicTrack)||0; $("musicVol").value=cfg.musicVol;
-  $("musicSt").textContent = mp3s.length ? "✅ "+mp3s.length+" քո երգը՝ հերթով" : "Հիմա՝ 5 ներկառուցված բիթերը";
+  if(b){
+    if(!cfg.musicOn){ b.textContent="🔇 Երաժշտ."; b.classList.add("off"); }
+    else { b.textContent = mp3s.length ? ("🎵 "+(mp3s.length>1 ? mp3s.length+" երգ" : "Իմ երգը")) : "🎵 Երաժշտ."; b.classList.remove("off"); }
+  }
+  if($("musicOn")) $("musicOn").checked=!!cfg.musicOn;
+  if($("musicVol")) $("musicVol").value=cfg.musicVol;
+  musFilesUI();
+  const st=$("musicSt");
+  if(st){
+    const pick=Number(cfg.musicPick);
+    st.textContent = mp3s.length
+      ? ("✅ "+mp3s.length+" երգ պատրաստ է"+(pick>=0&&pick<MP3NAMES.length ? " · ընտրվածը՝ «"+MP3NAMES[pick]+"»" : " · հերթով"))
+      : "Դեռ երգ չկա — սեղմիր «Ընտրել» և դիր քո mp3-ները";
+  }
 }
 $("musicOn").addEventListener("change",()=>{ musUI(); musicStart(); });
-$("musicTrack").addEventListener("change",()=>{ musUI(); musicStart(); });
+$("musicTrack").addEventListener("change",()=>{ cfg.musicPick=parseInt($("musicTrack").value,10)||-1; if(cfg.musicPick<-1) cfg.musicPick=-1; saveCfg(); musUI(); musicStart(); });
 $("musicVol").addEventListener("input",()=>{
   if(!musicGain||!ac) return;
   try{ musicGain.gain.cancelScheduledValues(ac.currentTime); musicGain.gain.value=cfg.musicVol; }catch(e){}
@@ -1486,20 +1452,55 @@ $("sound").addEventListener("change",()=>{
   if(!cfg.sound){ musicStop(); try{ if(master) master.gain.value=0; }catch(e){} }
   else musicStart();
 });
-$("mus").onclick=()=>{
-  audio();
-  if(!cfg.musicOn) cfg.musicOn=true;
-  else { cfg.musicTrack=(Number(cfg.musicTrack)+1)%TRACKS.length; if(Number(cfg.musicTrack)===0) cfg.musicOn=false; }
-  saveCfg(); musUI(); musicStart();
-};
-$("musicFiles").onchange=async e=>{
-  const list=[...e.target.files].slice(0,10); if(!list.length) return;
-  const a=audio(); if(!a) return;
-  mp3s.length=0;
-  for(const f of list){ try{ mp3s.push(await a.decodeAudioData(await f.arrayBuffer())); }catch(err){} }
-  mp3Idx=0; musUI(); musicStart();
-};
-$("musicClr").onclick=()=>{ mp3s.length=0; $("musicFiles").value=""; mp3Idx=0; musUI(); musicStart(); };
+$("mus").onclick=()=>{ audio(); cfg.musicOn=!cfg.musicOn; saveCfg(); musUI(); musicStart(); };
+
+/* ---- 🎵 քո mp3-ները՝ բեռնում + պահպանում հեռախոսում (IndexedDB) ---- */
+const MP3NAMES=[];
+function musAdd(files){
+  const list=[...(files||[])].slice(0,12);
+  if(!list.length) return Promise.resolve(0);
+  const a=audio(); if(!a) return Promise.resolve(0);
+  return Promise.all(list.map(f=>new Promise(res=>{
+    const nm=f.name.replace(/\.[a-z0-9]+$/i,"");
+    f.arrayBuffer().then(ab=>a.decodeAudioData(ab,
+      buf=>{ mp3s.push(buf); MP3NAMES.push(nm); idbSave(nm,ab).then(()=>res(1)).catch(()=>res(1)); },
+      ()=>res(0))).catch(()=>res(0));
+  }))).then(()=>{
+    if(cfg.musicPick>=mp3s.length) cfg.musicPick=-1;
+    cfg.musicOn=true; saveCfg(); mp3Idx=0; musUI(); musicStart();
+    return mp3s.length;
+  });
+}
+$("musicFiles").onchange=async e=>{ await musAdd(e.target.files); $("musicFiles").value=""; };
+$("musicClr").onclick=()=>{ mp3s.length=0; MP3NAMES.length=0; $("musicFiles").value=""; mp3Idx=0; cfg.musicPick=-1; idbClear(); saveCfg(); musUI(); musicStart(); };
+
+/* IndexedDB՝ երգերը չկորչեն էջը փակելուց */
+const MDB="mvr_music_v1", MSTORE="files";
+function idbOpen(){ return new Promise((res,rej)=>{ try{ const r=indexedDB.open(MDB,1); r.onupgradeneeded=()=>{ try{ r.result.createObjectStore(MSTORE); }catch(e){} }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }); }
+function idbSave(name,buf){ if(typeof indexedDB==="undefined") return Promise.resolve(); return idbOpen().then(db=>new Promise((res,rej)=>{ const tx=db.transaction(MSTORE,"readwrite"); tx.objectStore(MSTORE).put(buf,name); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); })).catch(()=>{}); }
+function idbAll(){ if(typeof indexedDB==="undefined") return Promise.resolve([]); return idbOpen().then(db=>new Promise((res,rej)=>{ const out=[]; const tx=db.transaction(MSTORE,"readonly"); const c=tx.objectStore(MSTORE).openCursor(); c.onsuccess=e=>{ const k=e.target.result; if(k){ out.push([k.key,k.value]); k.continue(); } else res(out); }; c.onerror=()=>rej(c.error); })).catch(()=>[]); }
+function idbClear(){ if(typeof indexedDB==="undefined") return Promise.resolve(); return idbOpen().then(db=>new Promise(res=>{ const tx=db.transaction(MSTORE,"readwrite"); tx.objectStore(MSTORE).clear(); tx.oncomplete=()=>res(); tx.onerror=()=>res(); })).catch(()=>{}); }
+let musicRestored=false;
+async function restoreMusic(){
+  if(musicRestored || mp3s.length) return;
+  const a=audio(); if(!a) return;            // ձայնը դեռ արգելափակված է → կփորձենք առաջին հպումից
+  musicRestored=true;
+  const list=await idbAll();
+  if(!list.length){ musUI(); return; }
+  for(const [nm,ab] of list){
+    try{
+      const buf=await new Promise((res,rej)=>a.decodeAudioData(ab,res,rej));
+      mp3s.push(buf); MP3NAMES.push(nm);
+    }catch(e){}
+  }
+  musUI(); musicStart();
+}
+addEventListener("pointerdown",()=>{
+  // առաջին հպումից հետո ձայնը թույլատրված է՝ վերականգնում/միացնում ենք երաժշտությունը
+  try{ audio(); }catch(e){}
+  if(!musicRestored) restoreMusic();
+  else if(cfg.musicOn && mp3s.length && !mp3Src) musicStart();
+});
 musUI();
 $("wsbadge").onclick=()=>{ togglePanel(true); try{ const p=$("wslog"); if(p&&p.scrollIntoView) p.scrollIntoView({block:"center"}); }catch(e){} };
 function diagReport(){
@@ -1598,6 +1599,7 @@ if(qs.has("key"))  cfg.cloudKey=String(qs.get("key")).trim();
 roundNo=0; newRound();
 connect();
 musicStart();
+try{ restoreMusic(); }catch(e){}
 requestAnimationFrame(frame);
 })();
 </script>
