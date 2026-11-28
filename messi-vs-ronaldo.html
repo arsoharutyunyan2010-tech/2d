@@ -72,6 +72,8 @@
   <textarea id="l_gifts"></textarea>
   <label>🏁 Վերջնական նվեր (այս նվերը գալիս խաղն ավարտվում է, հաղթում է ձախը)</label><input type="text" id="l_final">
   <label>Ձայնը (հնչում է ամեն միավորի ժամանակ)։ Փոխելու համար ընտրիր այլ mp3</label><div class="row"><input type="file" id="l_snd" accept="audio/*"><button class="b" id="l_clr" style="flex:.45">Ջնջել</button></div><div class="hint" id="l_sndst"></div>
+  <label>🔊 Մեսսիի ձայնի ուժգնությունը</label><input type="range" id="l_vol" min="0" max="1" step="0.05" style="width:100%">
+  <button class="b" id="l_tst" style="width:100%">▶ Լսել Մեսսիի ձայնը</button>
 
   <h3>Աջ թիմ</h3>
   <div class="row"><div><label>Անուն</label><input type="text" id="r_name"></div><div style="flex:.4"><label>Համար</label><input type="text" id="r_num"></div></div>
@@ -81,6 +83,8 @@
   <textarea id="r_gifts"></textarea>
   <label>🏁 Վերջնական նվեր (ավարտում է խաղը, հաղթում է աջը)</label><input type="text" id="r_final">
   <label>Ձայնը (հնչում է ամեն միավորի ժամանակ)։ Փոխելու համար ընտրիր այլ mp3</label><div class="row"><input type="file" id="r_snd" accept="audio/*"><button class="b" id="r_clr" style="flex:.45">Ջնջել</button></div><div class="hint" id="r_sndst"></div>
+  <label>🔊 Ռոնալդոյի ձայնի ուժգնությունը</label><input type="range" id="r_vol" min="0" max="1" step="0.05" style="width:100%">
+  <button class="b" id="r_tst" style="width:100%">▶ Լսել Ռոնալդոյի ձայնը</button>
   <div class="hint">Եթե միավորը չգրես (միայն <code>Rose</code>), կհաշվվի նվերի մետաղադրամների արժեքով։ Նվերի անունը պետք է լինի անգլերեն, ինչպես TikTok-ում է (Rose, TikTok, Doughnut, Perfume…)։</div>
 
   <h3>Խաղ</h3>
@@ -148,7 +152,7 @@ const DEFAULTS = {
   right: { name:"RONALDO", num:"7",  c1:"#D0202E", c2:"#0b6b3a", stripes:false, gifts:"Rose = 1\nRosa = 8", final:"Leon the Kitten" },
   ko:24, superAt:8, lang:"en", autoRestart:true, endPause:0.35,
   chatVotes:true, chatL:"10", chatR:"7", chatEvery:5, chatCooldown:0,
-  fill:false, sound:true, volume:0.6, musicOn:true, musicTrack:0, musicPick:-1, musicVol:0.45, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY
+  fill:false, sound:true, volume:0.6, musicOn:true, musicTrack:0, musicPick:-1, musicVol:0.45, leftVol:1, rightVol:1, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY
 };
 const KEY = "mvr_cfg_v3";
 let cfg = JSON.parse(JSON.stringify(DEFAULTS));
@@ -313,7 +317,9 @@ function playClip(t){
   clipLast[t]=now;
   const c=clipBuf[t]; if(!c || c.url!==(SND[t]||CLIP[t])){ loadClips(); return; }
   try{ if(clipSrc[t]) clipSrc[t].stop(); }catch(e){}
-  try{ const sr=a.createBufferSource(); sr.buffer=c.buf; const gn=a.createGain(); gn.gain.value=1.4; sr.connect(gn); gn.connect(master); sr.start(); clipSrc[t]=sr; }catch(e){}
+  const vol=Math.max(0, Math.min(1, Number(t?cfg.rightVol:cfg.leftVol)));
+  if(vol<=0.001) return;
+  try{ const sr=a.createBufferSource(); sr.buffer=c.buf; const gn=a.createGain(); gn.gain.value=1.4*vol; sr.connect(gn); gn.connect(master); sr.start(); clipSrc[t]=sr; }catch(e){}
 }
 
 /* ============ BACKGROUND MUSIC (browser-synthesised, no recordings) ============ */
@@ -1392,7 +1398,7 @@ function updStatus(){ const m={on:"🟢 միացված է, նվերները գա
 }
 const binds=[["l_name","left.name"],["l_num","left.num"],["l_c1","left.c1"],["l_c2","left.c2"],["l_stripes","left.stripes"],["l_gifts","left.gifts"],
   ["r_name","right.name"],["r_num","right.num"],["r_c1","right.c1"],["r_c2","right.c2"],["r_stripes","right.stripes"],["r_gifts","right.gifts"],
-  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["fill","fill"],["l_final","left.final"],["r_final","right.final"],["sound","sound"],["volume","volume"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
+  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["fill","fill"],["l_final","left.final"],["r_final","right.final"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
 const getP=(p)=>p.split(".").reduce((o,kk)=>o[kk],cfg);
 const setP=(p,v)=>{ const ks=p.split("."), last2=ks.pop(); ks.reduce((o,kk)=>o[kk],cfg)[last2]=v; };
 function fillForm(){ sndUI(); for(const [id,p] of binds){ const el=$(id), v=getP(p); if(el.type==="checkbox") el.checked=!!v; else el.value=v; } $("demo").checked=demoOn; updStatus(); }
@@ -1412,6 +1418,7 @@ document.addEventListener("visibilitychange",()=>{
 });
 function sndUI(){ for(const [t,id] of [[0,"l"],[1,"r"]]) $(id+"_sndst").textContent = SND[t] ? "✅ քո ֆայլն է միացված" : "Հիմա՝ սկզբնական ձայնը (Ankara Messi / Siuuu)"; }
 for(const [t,id] of [[0,"l"],[1,"r"]]){
+  const tb=$(id+"_tst"); if(tb) tb.onclick=()=>{ audio(); loadClips(); setTimeout(()=>playClip(t),120); };
   $(id+"_snd").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ SND[t]=rd.result; try{ localStorage.setItem("mvr_snd"+t, rd.result); }catch(err){ $(id+"_sndst").textContent="⚠️ ֆայլը մեծ է պահելու համար, կաշխատի միայն մինչև էջը փակելը"; } sndUI(); loadClips(); setTimeout(()=>playClip(t),300); }; rd.readAsDataURL(f); };
   $(id+"_clr").onclick=()=>{ SND[t]=null; try{ localStorage.removeItem("mvr_snd"+t); }catch(e){} $(id+"_snd").value=""; sndUI(); loadClips(); };
 }
@@ -1429,7 +1436,7 @@ function musUI(){
   const b=$("mus");
   if(b){
     if(!cfg.musicOn){ b.textContent="🔇 Երաժշտ."; b.classList.add("off"); }
-    else { b.textContent = mp3s.length ? ("🎵 "+(mp3s.length>1 ? mp3s.length+" երգ" : "Իմ երգը")) : "🎵 Երաժշտ."; b.classList.remove("off"); }
+    else { b.textContent = mp3s.length ? ("🎵 "+mp3s.length) : "🎵"; b.classList.remove("off"); }
   }
   if($("musicOn")) $("musicOn").checked=!!cfg.musicOn;
   if($("musicVol")) $("musicVol").value=cfg.musicVol;
