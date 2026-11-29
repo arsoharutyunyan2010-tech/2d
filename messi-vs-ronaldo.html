@@ -13,13 +13,14 @@
   #mus:active{opacity:1;background:rgba(0,0,0,.72)}
   #mus.off{opacity:.45}
   /* 💬 վերևի հուշումը՝ ինչ գրել չատում */
-  #hint{position:fixed;top:38vh;left:50%;transform:translateX(-50%);z-index:5;
-    padding:6px 16px 8px;border-radius:14px;background:rgba(8,12,26,.72);border:2px solid rgba(255,255,255,.35);
+  /* 💬 TYP "10" or "7" — փոքր պիլ՝ ինքնաթիռի ու առյուծի արանքում */
+  #hint{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:5;
+    padding:2px 8px 3px;border-radius:10px;background:rgba(8,12,26,.82);border:1.5px solid rgba(255,255,255,.45);
     color:#fff;font-family:Arial,"Segoe UI",sans-serif;font-weight:900;white-space:nowrap;pointer-events:none;
-    font-size:clamp(18px,6vw,32px);letter-spacing:.5px;text-shadow:0 2px 6px rgba(0,0,0,.85);
-    box-shadow:0 4px 16px rgba(0,0,0,.5);max-width:96vw;overflow:hidden}
+    font-size:12px;letter-spacing:.2px;text-shadow:0 1px 4px rgba(0,0,0,.9);
+    box-shadow:0 3px 10px rgba(0,0,0,.5);max-width:96vw;overflow:hidden;line-height:1.12}
   #hint[hidden]{display:none}
-  #hint b{color:#ffd54a;font-size:1.18em}
+  #hint b{color:#ffd54a;font-size:1.1em}
   #fs{position:fixed;top:8px;right:8px;z-index:7;width:42px;height:42px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font:20px/1 Arial,sans-serif;opacity:.45;cursor:pointer;transition:opacity .25s}
   #fs:active,#fs:hover{opacity:.95}
   #wsbadge{position:fixed;left:10px;bottom:10px;z-index:6;display:flex;align-items:center;gap:7px;max-width:min(78vw,420px);
@@ -106,8 +107,7 @@
   <div class="row"><div><label>Չատ՝ Մեսսիի թիվը</label><input type="text" id="chatL"></div><div><label>Չատ՝ Ռոնալդոյի թիվը</label><input type="text" id="chatR"></div></div>
   <div class="row"><div><label>Քանի՞ մեկնաբանությանը = 1 հարված</label><input type="number" id="chatEvery" min="1" max="50"></div></div>
   <div class="hint">Օրինակ՝ 5 → ամեն 5 հատ «<span id="chatEx">10</span>» մեկնաբանությունը 1 հարված Մեսսիին, ամեն 5 հատ «7»-ը՝ 1 հարված Ռոնալդոյին։ Առաջընթացը էկրանին երևում է որպես «10 · 3/5»։</div>
-  <label>💬 Հուշման դիրքը՝ էկրանի բարձրության %-ով (0 = վերև, 38 = իջեցված, 50 = մեջտեղ, 100 = ներքև)</label><input type="range" id="hintPos" min="0" max="100" step="5" style="width:100%">
-  <div class="hint">Հուշումը միշտ երևում է էկրանին (հնարավոր չէ պատահաբար անջատել)։ Դիրքը փոխիր վերևի սահիչով։</div>
+  <div class="hint">💬 «TYP "10" or "7"» պիլը միշտ երևում է վերևում՝ Առյուծի ու ինքնաթիռի արանքում, և ինքն է հարմարվում էկրանի չափին։ Անջատել հնարավոր չէ։</div>
   <button class="b" id="hintCopy" style="width:100%">📋 Պատճենել հուշումը (pin-ի համար)</button>
   <div class="hint" id="hintCopySt">Չատում ամրացրու (pin) այս տեքստը, որ նորեկները միանգամից տեսնեն՝ ինչ գրել։</div>
 
@@ -788,7 +788,7 @@ window.mvrDbg = {   // թեստերի համար (չի ազդում խաղի վ�
   get mp3Count(){return mp3s.length}, get mp3Names(){return MP3NAMES.slice()},
   musAdd:(f)=>musAdd(f), restoreMusic:()=>restoreMusic(),
   musicStart:()=>musicStart(), championMusic:()=>championMusic(), normalMusic:()=>normalMusic(),
-  get hintPx(){return HINT_PX}, hintUI:()=>hintUI(), pinText:()=>pinText(),
+  get hintPx(){return HINT_PX}, hintGeo:()=>hintGeo(), hintUI:()=>hintUI(), pinText:()=>pinText(),
   get waitT(){return waitT}, tick:(dt)=>{ update(dt==null?1/60:dt); }
 };
 window.mvrClips = ()=>clipBuf.map(c=>c?+c.buf.duration.toFixed(2):null);
@@ -1435,7 +1435,7 @@ function updStatus(){ const m={on:"🟢 միացված է, նվերները գա
 }
 const binds=[["l_name","left.name"],["l_num","left.num"],["l_c1","left.c1"],["l_c2","left.c2"],["l_stripes","left.stripes"],["l_gifts","left.gifts"],
   ["r_name","right.name"],["r_num","right.num"],["r_c1","right.c1"],["r_c2","right.c2"],["r_stripes","right.stripes"],["r_gifts","right.gifts"],
-  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["hintPos","hintPos"],["finalPause","finalPause"],["fill","fill"],["l_final","left.final"],["r_final","right.final"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
+  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["finalPause","finalPause"],["fill","fill"],["l_final","left.final"],["r_final","right.final"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
 const getP=(p)=>p.split(".").reduce((o,kk)=>o[kk],cfg);
 const setP=(p,v)=>{ const ks=p.split("."), last2=ks.pop(); ks.reduce((o,kk)=>o[kk],cfg)[last2]=v; };
 function fillForm(){ sndUI(); for(const [id,p] of binds){ const el=$(id), v=getP(p); if(el.type==="checkbox") el.checked=!!v; else el.value=v; } $("demo").checked=demoOn; updStatus(); hintUI(); musUI(); }
@@ -1462,6 +1462,30 @@ function pinText(){
   if(cfg.lang==="ru") return "Пиши в чат «"+L+"» — за "+ln+", «"+R+"» — за "+rn+". Каждые "+need+" комментария = 1 удар ⚽";
   return "Type «"+L+"» for "+ln+" or «"+R+"» for "+rn+" in the chat. "+need+" comments = 1 hit ⚽";
 }
+let HINT_M=null;   // չափելու համար
+function hintGeo(){
+  // 🎯 պիլը՝ Առյուծի ու ինքնաթիռի արանքում, նույն բարձրության վրա ինչ նրանք
+  const b=$("hint");
+  let lay=null; try{ lay=L(); }catch(e){}
+  const txt=(b && (b.textContent||"").trim()) || 'TYP "10" or "7"';
+  if(!lay) return {top:Math.max(4, SH*0.14), fs:12, txt};
+  const r  = Math.min(lay.finH*0.24, W*0.075)*1.02;         // պատկերների շրջանակի շառավիղը
+  const cy = lay.finY + lay.finH*0.72;                        // պատկերների կենտրոնը
+  const gap = Math.max(60, (W*0.745 - W*0.255) - r*2 - 10);   // արանքի լայնությունը (px)
+  let fs = Math.min(18, Math.max(9, gap/8));
+  try{
+    HINT_M = HINT_M || document.createElement("canvas").getContext("2d");
+    if(HINT_M){
+      for(let s=18; s>=9; s-=0.5){
+        HINT_M.font='900 '+s+'px Arial, "Segoe UI", sans-serif';
+        if(HINT_M.measureText(txt).width + 19 <= gap){ fs=s; break; }
+        fs=9;
+      }
+    }
+  }catch(e){}
+  const h = fs*1.12 + 8;                                      // պիլի մոտավոր բարձրությունը
+  return {top: Math.max(2, cy - h/2), fs, txt, gap, cy};
+}
 function hintUI(){
   const b=$("hint"); if(!b) return;
   const CL=String(cfg.chatL||"10"), CR=String(cfg.chatR||"7");
@@ -1469,13 +1493,10 @@ function hintUI(){
   if($("hR")) $("hR").textContent = CR;
   cfg.showHint = true;          // 💬 միշտ երևում է
   b.hidden = false;
-  HINT_PX = 0;   // վերևում տեղ չենք զբաղեցնում՝ հուշումը լողում է էկրանի վրա
+  HINT_PX = 0;                  // էկրանի վերևում տեղ չի զբաղեցնում՝ լողում է խաղի վրա
   try{
-    const pp = Math.max(0, Math.min(100, Number(cfg.hintPos!=null?cfg.hintPos:38)));
-    const bh = Math.max(24, b.offsetHeight || 44);              // պիլի բարձրությունը
-    const want = Math.round(SH*pp/100);                          // 🎯 % էկրանի բարձրությունից
-    const maxTop = Math.max(0, SH - bh - 10);                    // երբեք չի դուրս գա էկրանից
-    if(b.style) b.style.top = Math.max(0, Math.min(maxTop, want)) + "px";
+    const geo = hintGeo();
+    if(b.style){ b.style.top = Math.round(geo.top) + "px"; b.style.fontSize = geo.fs + "px"; }
   }catch(e){}
 }
 for(const [t,id] of [[0,"l"],[1,"r"]]){
