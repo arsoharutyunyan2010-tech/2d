@@ -577,7 +577,7 @@ function score(t, pts, info){
   const sup = pts>=cfg.superAt;
   if(sup){
     startKick(t,1);
-    banner={text:S().superk, color:team(t).c1, t:0, life:2.2};
+    banner={text:S().superk, color:team(t).c1, t:0, life:1.5};
     sfx.superk();
     const l=L(); const dx=DX();
     for(let i=0;i<70;i++) confetti(dx, l.bfY+l.bfH*0.45, t, true);
@@ -1199,7 +1199,7 @@ function update(dt){
   shake=Math.max(0,shake-dt*2.2); flash=Math.max(0,flash-dt*2);
   if(banner){ banner.t+=dt; if(banner.t>banner.life) banner=null; }
   for(const p of pops) p.age+=dt;
-  while(pops.length && pops[0].age>3) pops.shift();   // 🕒 ավելի երկար մնա էկրանին (հեռուստադիտողը ուշացումով է տեսնում)
+  while(pops.length && pops[0].age>2.2) pops.shift();
   for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; p.age+=dt; if(p.age>p.life){parts.splice(i,1);continue;} p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.type==="c"){ p.vy+=500*k*dt; p.vx*=0.99; p.rot+=p.vr*dt; } else { p.vx*=0.9; p.vy*=0.9; } }
 }
 function draw(){
