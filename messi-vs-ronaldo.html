@@ -122,6 +122,7 @@
   <label class="chk"><input type="checkbox" id="musicOn"> Ֆոնային երաժշտություն միացված</label>
   <div class="row"><input type="file" id="musicFiles" accept="audio/*,audio/mpeg,audio/mp4,.mp3,.m4a,.wav,.ogg,.aac" multiple><button class="b" id="musicClr" style="flex:.4">Ջնջել</button></div>
   <div class="hint" id="musicSt"></div>
+  <div class="hint">📱 <b>Հեռախոսով</b> էկրանի ցուցադրմամբ (Mobile Gaming) TikTok-ը հաճախ <b>չի փոխանցում</b> բրաուզերի ձայնը՝ քո հեռախոսով լսվում է, բայց LIVE-ում՝ ոչ։ LIVE-ը սկսելիս միացրու <b>«Device audio / Internal audio»</b>-ն, կամ (ամենահուսալի) հեռարձակիր <b>PC-ով</b>՝ TikTok LIVE Studio / PRISM / OBS + browser source + desktop audio։</div>
   <label>Ո՞րն հնչի</label><select id="musicTrack"></select>
   <label>Երաժշտության ուժգնություն</label><input type="range" id="musicVol" min="0" max="1" step="0.05" style="width:100%">
   <div class="hint">Ընտրիր մի քանի mp3 (կամ մեկը) → երգը կհնչի անմիջապես և կպահվի հեռախոսում, այնպես որ հաջորդ անգամ նորից դնելու կարիք չկա։ «Բոլորը հերթով» = մեկը մյուսի հետևից, առանձին երգ ընտրելիս՝ այն անվերջ կրկնվում է։ Չեմպիոնի մեղեդին (սինթեզ) մնացել է անփոփոխ։</div>
@@ -1678,6 +1679,11 @@ addEventListener("pointerdown",()=>{
 });
 musUI();
 hintUI();
+// 🔊 Chrome-ը առանց հպման ձայն չի տալիս. առաջին հպումը/ստեղնը միացնում է աուդիոն ու երաժշտությունը
+let audioUnlocked=false;
+function unlockAudio(){ try{ const a=audio(); if(a){ if(a.state==="suspended") a.resume(); audioUnlocked = a.state!=="suspended"; } }catch(e){}
+  if(cfg.musicOn && mp3s.length && !mp3Src) { try{ musicStart(); }catch(e){} } }
+["pointerdown","touchstart","keydown"].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true}));
 addEventListener("resize",()=>{ hintUI(); });
 $("hintCopy").onclick=()=>{
   const t=pinText(), st=$("hintCopySt");
