@@ -108,7 +108,8 @@
   <label>Քանի՞ միավոր առավելություն է պետք, որ մեկը մյուսին դուրս հանի</label><input type="number" id="ko" min="5">
   <div class="hint">Ժամանակ չկա․ ռաունդը վերջանում է միայն այն ժամանակ, երբ մի թիմը մյուսին հրում-դուրս է հանում դաշտից։</div>
   <div class="row"><div><label>Սուպեր հարված՝ սկսած (միավոր)</label><input type="number" id="superAt" min="1"></div><div><label>Էկրանի լեզու</label><select id="lang"><option value="en">English</option><option value="hy">Հայերեն</option><option value="ru">Русский</option></select></div></div>
-  <div class="hint">Հաղթանակից հետո խաղը միանգամից սկսում է նոր ռաունդ (առանց սպասելու)։</div>
+  <div class="hint">Սովորական ռաունդից հետո խաղը միանգամից սկսում է նոր ռաունդ (առանց սպասելու)։</div>
+  <label>🏁 Չեմպիոնի էկրանից հետո նոր ռաունդը՝ քանի՞ վայրկյանից (0 = սպասել R ստեղնին)</label><input type="number" id="finalPause" min="0" max="120">
   <label class="chk"><input type="checkbox" id="chatVotes"> Չատի ձայներ (ամեն մի քանի մեկնաբանությանը՝ 1 հարված)</label>
   <div class="row"><div><label>Չատ՝ Մեսսիի թիվը</label><input type="text" id="chatL"></div><div><label>Չատ՝ Ռոնալդոյի թիվը</label><input type="text" id="chatR"></div></div>
   <div class="row"><div><label>Քանի՞ մեկնաբանությանը = 1 հարված</label><input type="number" id="chatEvery" min="1" max="50"></div></div>
@@ -172,7 +173,7 @@ const DEFAULTS = {
   left:  { name:"MESSI",   num:"10", c1:"#75AADB", c2:"#1d2b53", stripes:true,  gifts:"TikTok = 1\nFriendship Necklace = 8", final:"Private Jet" },
   right: { name:"RONALDO", num:"7",  c1:"#D0202E", c2:"#0b6b3a", stripes:false, gifts:"Rose = 1\nRosa = 8", final:"Leon the Kitten" },
   ko:24, superAt:8, lang:"en", autoRestart:true, endPause:0.35,
-  chatVotes:true, chatL:"10", chatR:"7", chatEvery:5, chatCooldown:0, showHint:true, hintPos:100,
+  chatVotes:true, chatL:"10", chatR:"7", chatEvery:5, chatCooldown:0, showHint:true, hintPos:100, finalPause:8,
   fill:false, sound:true, volume:0.6, musicOn:true, musicTrack:0, musicPick:-1, musicVol:0.45, leftVol:1, rightVol:1, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY
 };
 const KEY = "mvr_cfg_v3";
@@ -496,7 +497,7 @@ function duckMusic(hold){
 /* ============ GAME STATE ============ */
 function mkRun(){ return {score:0, fans:new Map(), kt:-1, kp:0, kq:0, hitDone:true, hx:0, hv:0, win:0, lose:0, fly:0, combo:{n:0,t:0}}; }
 let R=[mkRun(),mkRun()];
-let phase="play", endT=0, winner=-1, series=[0,0], roundNo=1, pending=[];
+let phase="play", endT=0, winner=-1, series=[0,0], roundNo=1, pending=[], waitT=0;
 let finalDone=false, finalT=-1, finalAt=0;   // 🏁 վերջնական նվերով ավարտված խաղ
 let pos=0, btnP=[0,0], koT=-1, ball={y:0,v:0,rot:0,spin:2,rest:0}, tsec=0, shake=0, flash=0, banner=null, lastTick=-1;
 const pops=[], parts=[], fx=[];
@@ -506,7 +507,7 @@ const DX=()=>{ const l=L(), u=Math.min(l.bfH*0.075, W*0.058), A=Math.max(0.22, M
 function img(url){ if(!url) return null; let e=imgCache.get(url); if(!e){ const im=new Image(); e={im,ok:false}; im.onload=()=>e.ok=true; im.referrerPolicy="no-referrer"; im.src=url; imgCache.set(url,e); if(imgCache.size>400) imgCache.delete(imgCache.keys().next().value); } return e.ok?e.im:null; }
 
 function newRound(){
-  R=[mkRun(),mkRun()]; phase="play"; winner=-1; roundNo++; koT=-1; pos=0; finalDone=false; finalT=-1; finalAt=0; chatCnt=[0,0];
+  R=[mkRun(),mkRun()]; phase="play"; winner=-1; roundNo++; koT=-1; pos=0; finalDone=false; finalT=-1; finalAt=0; chatCnt=[0,0]; waitT=0;
   try{ normalMusic(); }catch(e){}
   banner={text:S().go, color:"#fff", t:0, life:1.6};
   sfx.whistle();
@@ -551,11 +552,15 @@ function finalWin(t){
 
 function score(t, pts, info){
   info=info||{};
-  if(finalDone) return;            // 🏁 խաղն ավարտված է
   if(!(pts>0)) return;
   pts = Math.round(pts*100)/100;
   if(!info.queued){ addPop(t, pts, info); playClip(t); }
-  if(phase!=="play"){ if(pending.length<250) pending.push([t,pts,Object.assign({},info,{queued:true})]); return; }
+  // ⏳ Եթե ռաունդն ավարտված ա կամ չեմպիոնի էկրանն ա՝ ոչինչ չենք գցում.
+  //    նվերը պահվում ա հերթում ու նոր ռաունդի առաջին վայրկյանին հաշվվում ա։
+  if(finalDone || phase!=="play"){
+    if(pending.length<600) pending.push([t,pts,Object.assign({},info,{queued:true})]);
+    return;
+  }
   const r=R[t], o=R[1-t];
   r.score+=pts;
   const id=info.user||info.nick;
@@ -789,7 +794,8 @@ window.mvrDbg = {   // թեստերի համար (չի ազդում խաղի վ�
   get mp3Count(){return mp3s.length}, get mp3Names(){return MP3NAMES.slice()},
   musAdd:(f)=>musAdd(f), restoreMusic:()=>restoreMusic(),
   musicStart:()=>musicStart(), championMusic:()=>championMusic(), normalMusic:()=>normalMusic(),
-  get hintPx(){return HINT_PX}, hintUI:()=>hintUI(), pinText:()=>pinText(), hintSub:hintSubText
+  get hintPx(){return HINT_PX}, hintUI:()=>hintUI(), pinText:()=>pinText(), hintSub:hintSubText,
+  get waitT(){return waitT}, tick:(dt)=>{ update(dt==null?1/60:dt); }
 };
 window.mvrClips = ()=>clipBuf.map(c=>c?+c.buf.duration.toFixed(2):null);
 
@@ -1081,7 +1087,13 @@ function update(dt){
   if(phase==="end"){
     endT-=dt;
     if(winner>=0){ const lo=R[1-winner]; lo.hx=1; lo.hv=0; lo.fly=Math.min(1,lo.fly+dt/1.1); if(lo.fly>=1) R[winner].win=Math.min(1,R[winner].win+dt*3); }
-    if(endT<=0){ if(finalDone){ phase="wait"; } else if(cfg.autoRestart) newRound(); else phase="wait"; }
+    if(endT<=0){ if(finalDone){ phase="wait"; waitT=0; } else if(cfg.autoRestart) newRound(); else { phase="wait"; waitT=0; } }
+  }
+  // 🏁 չեմպիոնի էկրանը որոշ վայրկյանից հետո ինքնաշխատ սկսում է նոր ռաունդ (եթե finalPause>0)
+  if(phase==="wait"){
+    waitT+=dt;
+    const fp=Number(cfg.finalPause);
+    if(isFinite(fp) && fp>0 && waitT>=fp) newRound();
   }
   btnP=btnP.map(v=>Math.max(0,v-dt*4));
   if(koT>=0){ koT-=dt; if(koT<0){ if(phase==="play" && Math.abs(R[0].score-R[1].score)>=Math.max(1,cfg.ko)) endRound(); } }
@@ -1429,7 +1441,7 @@ function updStatus(){ const m={on:"🟢 միացված է, նվերները գա
 }
 const binds=[["l_name","left.name"],["l_num","left.num"],["l_c1","left.c1"],["l_c2","left.c2"],["l_stripes","left.stripes"],["l_gifts","left.gifts"],
   ["r_name","right.name"],["r_num","right.num"],["r_c1","right.c1"],["r_c2","right.c2"],["r_stripes","right.stripes"],["r_gifts","right.gifts"],
-  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["showHint","showHint"],["hintPos","hintPos"],["fill","fill"],["l_final","left.final"],["r_final","right.final"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
+  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["showHint","showHint"],["hintPos","hintPos"],["finalPause","finalPause"],["fill","fill"],["l_final","left.final"],["r_final","right.final"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
 const getP=(p)=>p.split(".").reduce((o,kk)=>o[kk],cfg);
 const setP=(p,v)=>{ const ks=p.split("."), last2=ks.pop(); ks.reduce((o,kk)=>o[kk],cfg)[last2]=v; };
 function fillForm(){ sndUI(); for(const [id,p] of binds){ const el=$(id), v=getP(p); if(el.type==="checkbox") el.checked=!!v; else el.value=v; } $("demo").checked=demoOn; updStatus(); hintUI(); musUI(); }
