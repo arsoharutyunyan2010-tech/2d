@@ -265,15 +265,17 @@ function L(){
   const hdrH=150*k;
   const legH=Math.max(46, 84*k);
   // 🏁 ազատ տեղ գավաթներից վերև՝ վերջնական նվերների պատկերների համար
-  const finH = portrait ? Math.max(84*k, W*0.25) : Math.max(34*k, W*0.075);
+  const finH = portrait ? Math.max(78*k, W*0.21) : Math.max(32*k, W*0.065);
   const chrome = finH + 12*k + hdrH + 8*k + legH + 10*k;
   const hintPad = cfg.showHint ? HINT_PX : 0;
   const bfH = portrait
-    ? (cfg.fill ? Math.max(H*0.50, SH - chrome - hintPad - 8) : Math.min(H*0.46, W*0.95))
+    ? (cfg.fill ? Math.max(H*0.48, SH - chrome - hintPad - 8) : Math.min(H*0.42, W*0.86))
     : (H - chrome - 6*k);
   const total = chrome + bfH;
   // ամբողջ բլոկը մի քիչ վերև (ոչ կենտրոնում)
-  let oy = (portrait && cfg.fill) ? Math.max(8, SH*0.010) : Math.max(0, (SH - total)/2 - Math.min(44, SH*0.048));
+  // 🎯 ամբողջ բլոկը մի փոքր ավելի ցածր (TikTok-ի վերևի վերնագիրը չծածկի)
+  const downShift = portrait ? Math.min(26, SH*0.028) : 0;
+  let oy = (portrait && cfg.fill) ? Math.max(8, SH*0.010) : Math.max(0, (SH - total)/2 + downShift);
   // 💬 վերևի հուշումը չծածկի խաղը՝ եթե տեղը хватает, իջեցնում ենք բլոկը
   if(hintPad>0){
     if(portrait && cfg.fill) oy = hintPad + 6;
@@ -1448,9 +1450,9 @@ function sndUI(){ for(const [t,id] of [[0,"l"],[1,"r"]]) $(id+"_sndst").textCont
 /* ---- 💬 չատի հուշում՝ ինչ գրել (էկրանի վերևում) + տեքստ pin-ի համար ---- */
 function hintSubText(){
   const L=String(cfg.chatL||"10"), R=String(cfg.chatR||"7"), need=Math.max(1,Math.round(cfg.chatEvery||5));
-  if(cfg.lang==="hy") return "ԳՐԻ՛ «"+L+"» կամ «"+R+"» չատում · "+need+" մեկնաբանություն = 1 SHOOT ⚽";
-  if(cfg.lang==="ru") return "НАПИШИ «"+L+"» ИЛИ «"+R+"» В ЧАТ · "+need+" КОММ. = 1 SHOOT ⚽";
-  return "TYPE «"+L+"» OR «"+R+"» IN THE CHAT · "+need+" COMMENTS = 1 SHOOT ⚽";
+  if(cfg.lang==="hy") return "ԳՐԻ՛ «"+L+"» կամ «"+R+"» չատում · "+need+" մեկնաբանություն = 1 SHOOT = +1 ⚽";
+  if(cfg.lang==="ru") return "НАПИШИ «"+L+"» ИЛИ «"+R+"» В ЧАТ · "+need+" КОММ. = 1 SHOOT = +1 ⚽";
+  return "TYPE «"+L+"» OR «"+R+"» IN THE CHAT · "+need+" COMMENTS = 1 SHOOT = +1 ⚽";
 }
 function pinText(){
   const L=String(cfg.chatL||"10"), R=String(cfg.chatR||"7"), need=Math.max(1,Math.round(cfg.chatEvery||5));
