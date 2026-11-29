@@ -1448,16 +1448,16 @@ function sndUI(){ for(const [t,id] of [[0,"l"],[1,"r"]]) $(id+"_sndst").textCont
 /* ---- 💬 չատի հուշում՝ ինչ գրել (էկրանի վերևում) + տեքստ pin-ի համար ---- */
 function hintSubText(){
   const L=String(cfg.chatL||"10"), R=String(cfg.chatR||"7"), need=Math.max(1,Math.round(cfg.chatEvery||5));
-  if(cfg.lang==="hy") return "ԳՐԻ՛ «"+L+"» կամ «"+R+"» չատում · "+need+" մեկնաբանություն = 1 հարված";
-  if(cfg.lang==="ru") return "НАПИШИ «"+L+"» ИЛИ «"+R+"» В ЧАТ · "+need+" КОММ. = 1 УДАР";
-  return "TYPE «"+L+"» OR «"+R+"» IN THE CHAT · "+need+" COMMENTS = 1 HIT";
+  if(cfg.lang==="hy") return "ԳՐԻ՛ «"+L+"» կամ «"+R+"» չատում · "+need+" մեկնաբանություն = 1 SHOOT ⚽";
+  if(cfg.lang==="ru") return "НАПИШИ «"+L+"» ИЛИ «"+R+"» В ЧАТ · "+need+" КОММ. = 1 SHOOT ⚽";
+  return "TYPE «"+L+"» OR «"+R+"» IN THE CHAT · "+need+" COMMENTS = 1 SHOOT ⚽";
 }
 function pinText(){
   const L=String(cfg.chatL||"10"), R=String(cfg.chatR||"7"), need=Math.max(1,Math.round(cfg.chatEvery||5));
   const ln=String(cfg.left.name||"MESSI").toUpperCase(), rn=String(cfg.right.name||"RONALDO").toUpperCase();
-  if(cfg.lang==="hy") return "Գրիր չատում «"+L+"»՝ "+ln+"-ի, «"+R+"»՝ "+rn+"-ի համար։ Ամեն "+need+" մեկնաբանությունը = 1 հարված ⚽";
-  if(cfg.lang==="ru") return "Пиши в чат «"+L+"» — за "+ln+", «"+R+"» — за "+rn+". Каждые "+need+" комментария = 1 удар ⚽";
-  return "Type «"+L+"» for "+ln+" or «"+R+"» for "+rn+" in the chat. "+need+" comments = 1 hit ⚽";
+  if(cfg.lang==="hy") return "Գրիր չատում «"+L+"»՝ "+ln+"-ի, «"+R+"»՝ "+rn+"-ի համար։ Ամեն "+need+" մեկնաբանությունը = 1 shoot ⚽";
+  if(cfg.lang==="ru") return "Пиши в чат «"+L+"» — за "+ln+", «"+R+"» — за "+rn+". Каждые "+need+" комментария = 1 shoot ⚽";
+  return "Type «"+L+"» for "+ln+" or «"+R+"» for "+rn+" in the chat. "+need+" comments = 1 shoot ⚽";
 }
 function hintUI(){
   const b=$("hint"); if(!b) return;
