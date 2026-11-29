@@ -122,6 +122,7 @@
   <label class="chk"><input type="checkbox" id="musicOn"> Ֆոնային երաժշտություն միացված</label>
   <div class="row"><input type="file" id="musicFiles" accept="audio/*,audio/mpeg,audio/mp4,.mp3,.m4a,.wav,.ogg,.aac" multiple><button class="b" id="musicClr" style="flex:.4">Ջնջել</button></div>
   <div class="hint" id="musicSt"></div>
+  <button class="b" id="sndTest" style="width:100%;margin:2px 0 6px">🔊 Ստուգել ձայնը (և գրառել լոգում)</button>
   <div class="hint">📱 <b>Հեռախոսով</b> էկրանի ցուցադրմամբ (Mobile Gaming) TikTok-ը հաճախ <b>չի փոխանցում</b> բրաուզերի ձայնը՝ քո հեռախոսով լսվում է, բայց LIVE-ում՝ ոչ։ LIVE-ը սկսելիս միացրու <b>«Device audio / Internal audio»</b>-ն, կամ (ամենահուսալի) հեռարձակիր <b>PC-ով</b>՝ TikTok LIVE Studio / PRISM / OBS + browser source + desktop audio։</div>
   <label>Ո՞րն հնչի</label><select id="musicTrack"></select>
   <label>Երաժշտության ուժգնություն</label><input type="range" id="musicVol" min="0" max="1" step="0.05" style="width:100%">
@@ -1648,6 +1649,14 @@ function musAdd(files){
   });
 }
 $("musicFiles").onchange=async e=>{ await musAdd(e.target.files); $("musicFiles").value=""; };
+if($("sndTest")) $("sndTest").onclick=()=>{
+  audio();
+  let st="?"; try{ st = ac ? ac.state : "չկա"; }catch(e){}
+  const mus = !cfg.musicOn ? "անջատված" : (mp3s.length ? (mp3Src ? "նվագում է" : "պատրաստ է ("+mp3s.length+" երգ)") : "երգ բեռնված չէ");
+  logWS("🔊 ձայնը՝ "+(cfg.sound?"միացած":"ԱՆՋԱՏՎԱԾ")+" · AudioContext="+st+" · հիմնական ուժգնություն="+Math.round(cfg.volume*100)+"% · երաժշտություն՝ "+mus+" · երաժշտության ուժգնություն="+Math.round(cfg.musicVol*100)+"% · ձայնը հնչում է քո հեռախոսով, բայց LIVE-ում չի լսվում → խնդիրը հեռարձակման ձայնի փոխանցումն է (Device/Internal audio), ոչ խաղը");
+  try{ tone(880,0.18,"sine",0.35); setTimeout(()=>tone(660,0.22,"sine",0.35),200); }catch(e){}
+  if(cfg.musicOn && mp3s.length && !mp3Src){ try{ musicStart(); }catch(e){} }
+};
 $("musicClr").onclick=()=>{ mp3s.length=0; MP3NAMES.length=0; $("musicFiles").value=""; mp3Idx=0; cfg.musicPick=-1; idbClear(); saveCfg(); musUI(); musicStart(); };
 
 /* IndexedDB՝ երգերը չկորչեն էջը փակելուց */
@@ -1680,9 +1689,9 @@ addEventListener("pointerdown",()=>{
 musUI();
 hintUI();
 // 🔊 Chrome-ը առանց հպման ձայն չի տալիս. առաջին հպումը/ստեղնը միացնում է աուդիոն ու երաժշտությունը
-let audioUnlocked=false;
+let audioUnlocked=false, musAutoTried=false;
 function unlockAudio(){ try{ const a=audio(); if(a){ if(a.state==="suspended") a.resume(); audioUnlocked = a.state!=="suspended"; } }catch(e){}
-  if(cfg.musicOn && mp3s.length && !mp3Src) { try{ musicStart(); }catch(e){} } }
+  if(!musAutoTried && cfg.musicOn && mp3s.length && !mp3Src){ musAutoTried=true; try{ musicStart(); }catch(e){} } }
 ["pointerdown","touchstart","keydown"].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true}));
 addEventListener("resize",()=>{ hintUI(); });
 $("hintCopy").onclick=()=>{
