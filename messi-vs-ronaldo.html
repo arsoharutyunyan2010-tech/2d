@@ -113,7 +113,8 @@
   <div class="row"><div><label>Չատ՝ Մեսսիի թիվը</label><input type="text" id="chatL"></div><div><label>Չատ՝ Ռոնալդոյի թիվը</label><input type="text" id="chatR"></div></div>
   <div class="row"><div><label>Քանի՞ մեկնաբանությանը = 1 հարված</label><input type="number" id="chatEvery" min="1" max="50"></div></div>
   <div class="hint">Օրինակ՝ 5 → ամեն 5 հատ «<span id="chatEx">10</span>» մեկնաբանությունը 1 հարված Մեսսիին, ամեն 5 հատ «7»-ը՝ 1 հարված Ռոնալդոյին։ Առաջընթացը էկրանին երևում է որպես «10 · 3/5»։</div>
-  <label class="chk"><input type="checkbox" id="showHint"> 💬 Վերևում ցույց տալ հուշումը՝ ինչ գրել չատում</label>
+  <label class="chk"><input type="checkbox" id="showHint"> 💬 Ցույց տալ հուշումը՝ ինչ գրել չատում</label>
+  <label>Հուշման դիրքը՝ վերև ↔ ներքև (0 = էկրանի ծայրը, 100 = խաղի վերևի մոտ)</label><input type="range" id="hintPos" min="0" max="100" step="5" style="width:100%">
   <button class="b" id="hintCopy" style="width:100%">📋 Պատճենել հուշումը (pin-ի համար)</button>
   <div class="hint" id="hintCopySt">Չատում ամրացրու (pin) այս տեքստը, որ նորեկները միանգամից տեսնեն՝ ինչ գրել։</div>
 
@@ -171,7 +172,7 @@ const DEFAULTS = {
   left:  { name:"MESSI",   num:"10", c1:"#75AADB", c2:"#1d2b53", stripes:true,  gifts:"TikTok = 1\nFriendship Necklace = 8", final:"Private Jet" },
   right: { name:"RONALDO", num:"7",  c1:"#D0202E", c2:"#0b6b3a", stripes:false, gifts:"Rose = 1\nRosa = 8", final:"Leon the Kitten" },
   ko:24, superAt:8, lang:"en", autoRestart:true, endPause:0.35,
-  chatVotes:true, chatL:"10", chatR:"7", chatEvery:5, chatCooldown:0, showHint:true,
+  chatVotes:true, chatL:"10", chatR:"7", chatEvery:5, chatCooldown:0, showHint:true, hintPos:100,
   fill:false, sound:true, volume:0.6, musicOn:true, musicTrack:0, musicPick:-1, musicVol:0.45, leftVol:1, rightVol:1, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY
 };
 const KEY = "mvr_cfg_v3";
@@ -273,9 +274,9 @@ function L(){
     : (H - chrome - 6*k);
   const total = chrome + bfH;
   // ամբողջ բլոկը մի քիչ վերև (ոչ կենտրոնում)
-  // 🎯 ամբողջ բլոկը մի փոքր ավելի ցածր (TikTok-ի վերևի վերնագիրը չծածկի)
-  const downShift = portrait ? Math.min(26, SH*0.028) : 0;
-  let oy = (portrait && cfg.fill) ? Math.max(8, SH*0.010) : Math.max(0, (SH - total)/2 + downShift);
+  // 🎯 բլոկը վերև (ինչպես նախկինում)
+  const upShift = portrait ? Math.min(26, SH*0.028) : 0;
+  let oy = (portrait && cfg.fill) ? Math.max(8, SH*0.010) : Math.max(0, (SH - total)/2 - Math.min(44, SH*0.048) - upShift);
   // 💬 վերևի հուշումը չծածկի խաղը՝ եթե տեղը хватает, իջեցնում ենք բլոկը
   if(hintPad>0){
     if(portrait && cfg.fill) oy = hintPad + 6;
@@ -1428,7 +1429,7 @@ function updStatus(){ const m={on:"🟢 միացված է, նվերները գա
 }
 const binds=[["l_name","left.name"],["l_num","left.num"],["l_c1","left.c1"],["l_c2","left.c2"],["l_stripes","left.stripes"],["l_gifts","left.gifts"],
   ["r_name","right.name"],["r_num","right.num"],["r_c1","right.c1"],["r_c2","right.c2"],["r_stripes","right.stripes"],["r_gifts","right.gifts"],
-  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["showHint","showHint"],["fill","fill"],["l_final","left.final"],["r_final","right.final"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
+  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["showHint","showHint"],["hintPos","hintPos"],["fill","fill"],["l_final","left.final"],["r_final","right.final"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
 const getP=(p)=>p.split(".").reduce((o,kk)=>o[kk],cfg);
 const setP=(p,v)=>{ const ks=p.split("."), last2=ks.pop(); ks.reduce((o,kk)=>o[kk],cfg)[last2]=v; };
 function fillForm(){ sndUI(); for(const [id,p] of binds){ const el=$(id), v=getP(p); if(el.type==="checkbox") el.checked=!!v; else el.value=v; } $("demo").checked=demoOn; updStatus(); hintUI(); musUI(); }
@@ -1463,16 +1464,24 @@ function pinText(){
 }
 function hintUI(){
   const b=$("hint"); if(!b) return;
-  const L=String(cfg.chatL||"10"), R=String(cfg.chatR||"7");
+  const CL=String(cfg.chatL||"10"), CR=String(cfg.chatR||"7");   // ⚠️ չկոչել L() (անունը կհատվի)
   const ln=String(cfg.left.name||"MESSI").toUpperCase(), rn=String(cfg.right.name||"RONALDO").toUpperCase();
-  if($("hL"))  $("hL").textContent  = L;
-  if($("hR"))  $("hR").textContent  = R;
+  if($("hL"))  $("hL").textContent  = CL;
+  if($("hR"))  $("hR").textContent  = CR;
   if($("hLN")) $("hLN").textContent = ln;
   if($("hRN")) $("hRN").textContent = rn;
   if($("hSub")) $("hSub").textContent = hintSubText();
   b.hidden = !cfg.showHint;
   const h = (cfg.showHint && b.getBoundingClientRect) ? Math.ceil(b.getBoundingClientRect().height||0) : 0;
   HINT_PX = h>0 ? h+6 : (cfg.showHint ? 52 : 0);
+  // 📍 հուշումը դնում ենք հենց խաղի բլոկի վերևում (ոչ էկրանի ծայրին)
+  try{
+    const bh = h>0 ? h : 52;
+    const avail = Math.max(0, L().finY - bh - 6);           // ազատ տեղը՝ վերևի ծայրից մինչև խաղը
+    const pp = Math.max(0, Math.min(100, Number(cfg.hintPos!=null?cfg.hintPos:100)));
+    const top = cfg.showHint ? Math.max(2, Math.round(2 + avail*pp/100)) : 2;
+    if(b.style) b.style.top = top+"px";
+  }catch(e){}
 }
 for(const [t,id] of [[0,"l"],[1,"r"]]){
   const tb=$(id+"_tst"); if(tb) tb.onclick=()=>{ audio(); loadClips(); setTimeout(()=>playClip(t),120); };
