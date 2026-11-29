@@ -16,7 +16,7 @@
   #hint{position:fixed;top:38vh;left:50%;transform:translateX(-50%);z-index:5;
     padding:6px 16px 8px;border-radius:14px;background:rgba(8,12,26,.72);border:2px solid rgba(255,255,255,.35);
     color:#fff;font-family:Arial,"Segoe UI",sans-serif;font-weight:900;white-space:nowrap;pointer-events:none;
-    font-size:clamp(17px,5.6vw,30px);letter-spacing:.5px;text-shadow:0 2px 6px rgba(0,0,0,.85);
+    font-size:clamp(18px,6vw,32px);letter-spacing:.5px;text-shadow:0 2px 6px rgba(0,0,0,.85);
     box-shadow:0 4px 16px rgba(0,0,0,.5);max-width:96vw;overflow:hidden}
   #hint[hidden]{display:none}
   #hint b{color:#ffd54a;font-size:1.18em}
@@ -106,8 +106,8 @@
   <div class="row"><div><label>Չատ՝ Մեսսիի թիվը</label><input type="text" id="chatL"></div><div><label>Չատ՝ Ռոնալդոյի թիվը</label><input type="text" id="chatR"></div></div>
   <div class="row"><div><label>Քանի՞ մեկնաբանությանը = 1 հարված</label><input type="number" id="chatEvery" min="1" max="50"></div></div>
   <div class="hint">Օրինակ՝ 5 → ամեն 5 հատ «<span id="chatEx">10</span>» մեկնաբանությունը 1 հարված Մեսսիին, ամեն 5 հատ «7»-ը՝ 1 հարված Ռոնալդոյին։ Առաջընթացը էկրանին երևում է որպես «10 · 3/5»։</div>
-  <label class="chk"><input type="checkbox" id="showHint"> 💬 Ցույց տալ հուշումը՝ ինչ գրել չատում</label>
   <label>💬 Հուշման դիրքը՝ էկրանի բարձրության %-ով (0 = վերև, 38 = իջեցված, 50 = մեջտեղ, 100 = ներքև)</label><input type="range" id="hintPos" min="0" max="100" step="5" style="width:100%">
+  <div class="hint">Հուշումը միշտ երևում է էկրանին (հնարավոր չէ պատահաբար անջատել)։ Դիրքը փոխիր վերևի սահիչով։</div>
   <button class="b" id="hintCopy" style="width:100%">📋 Պատճենել հուշումը (pin-ի համար)</button>
   <div class="hint" id="hintCopySt">Չատում ամրացրու (pin) այս տեքստը, որ նորեկները միանգամից տեսնեն՝ ինչ գրել։</div>
 
@@ -182,6 +182,8 @@ cfg.left.gifts = DEFAULTS.left.gifts;
 cfg.right.gifts = DEFAULTS.right.gifts;
 cfg.superAt = 8;
 cfg.ko = 24;
+// 💬 Կարճ հուշումը (TYP "10" or "7") միշտ ցուցադրվում է՝ հին պահված կարգավորումները չեն կարող անջատել այն։
+cfg.showHint = true;
 // Առաջին բացման ժամանակ (կամ հին պահված դատարկ արժեքների դեպքում) լրացնում ենք քո հաշիվը և դնում ամպային ռեժիմ։
 if(!cfg.cloudUser || cfg.cloudUser === OLD_USER) cfg.cloudUser = PRE_USER;
 if(typeof cfg.wsUrl === "string" && cfg.wsUrl.indexOf(OLD_USER) >= 0) cfg.wsUrl = cfg.wsUrl.split(OLD_USER).join(PRE_USER);
@@ -1433,7 +1435,7 @@ function updStatus(){ const m={on:"🟢 միացված է, նվերները գա
 }
 const binds=[["l_name","left.name"],["l_num","left.num"],["l_c1","left.c1"],["l_c2","left.c2"],["l_stripes","left.stripes"],["l_gifts","left.gifts"],
   ["r_name","right.name"],["r_num","right.num"],["r_c1","right.c1"],["r_c2","right.c2"],["r_stripes","right.stripes"],["r_gifts","right.gifts"],
-  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["showHint","showHint"],["hintPos","hintPos"],["finalPause","finalPause"],["fill","fill"],["l_final","left.final"],["r_final","right.final"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
+  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["hintPos","hintPos"],["finalPause","finalPause"],["fill","fill"],["l_final","left.final"],["r_final","right.final"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
 const getP=(p)=>p.split(".").reduce((o,kk)=>o[kk],cfg);
 const setP=(p,v)=>{ const ks=p.split("."), last2=ks.pop(); ks.reduce((o,kk)=>o[kk],cfg)[last2]=v; };
 function fillForm(){ sndUI(); for(const [id,p] of binds){ const el=$(id), v=getP(p); if(el.type==="checkbox") el.checked=!!v; else el.value=v; } $("demo").checked=demoOn; updStatus(); hintUI(); musUI(); }
@@ -1465,11 +1467,15 @@ function hintUI(){
   const CL=String(cfg.chatL||"10"), CR=String(cfg.chatR||"7");
   if($("hL")) $("hL").textContent = CL;
   if($("hR")) $("hR").textContent = CR;
-  b.hidden = !cfg.showHint;
-  HINT_PX = 0;   // այլևս վերևում տեղ չենք զբաղեցնում՝ հուշումը լողում ա էկրանի վրա
+  cfg.showHint = true;          // 💬 միշտ երևում է
+  b.hidden = false;
+  HINT_PX = 0;   // վերևում տեղ չենք զբաղեցնում՝ հուշումը լողում է էկրանի վրա
   try{
     const pp = Math.max(0, Math.min(100, Number(cfg.hintPos!=null?cfg.hintPos:38)));
-    if(b.style) b.style.top = Math.round(SH*pp/100) + "px";   // 🎯 % էկրանի բարձրությունից
+    const bh = Math.max(24, b.offsetHeight || 44);              // պիլի բարձրությունը
+    const want = Math.round(SH*pp/100);                          // 🎯 % էկրանի բարձրությունից
+    const maxTop = Math.max(0, SH - bh - 10);                    // երբեք չի դուրս գա էկրանից
+    if(b.style) b.style.top = Math.max(0, Math.min(maxTop, want)) + "px";
   }catch(e){}
 }
 for(const [t,id] of [[0,"l"],[1,"r"]]){
