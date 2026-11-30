@@ -161,10 +161,10 @@ const OLD_USER = d64("dXNlcjc3ODE1NzI2MTczOTQ=");     // նախկին (սխալ)
 const PRE_KEY  = ""; // բանալին միտումնավոր չի պահվում էջի մեջ (հանրային է)։
 const DEAD_KEY = d64("dGtfY2NlOWNjOTRmMDkzOGUyOGVlZTQ2YmJjZDQ4YTRkNzMwNjI0N2U2Y2Y1YmZlNTU2"); // սուսպենդված 4401
 const DEFAULTS = {
-  left:  { name:"MESSI",   num:"10", c1:"#75AADB", c2:"#1d2b53", stripes:true,  gifts:"TikTok = 1\nBFF Necklace / Friendship Necklace = 8" },
-  right: { name:"RONALDO", num:"7",  c1:"#D0202E", c2:"#0b6b3a", stripes:false, gifts:"Rose = 1\nRosa = 8" },
-  ko:20, superAt:8, lang:"en", autoRestart:true, endPause:0.35,
-  chatVotes:true, chatL:"Messi", chatR:"Cr7", chatEvery:5, chatCooldown:0, showHint:true, hintPos:38,
+  left:  { name:"MESSI",   num:"10", c1:"#75AADB", c2:"#1d2b53", stripes:true,  gifts:"TikTok = 5\nBFF Necklace / Friendship Necklace = 15" },
+  right: { name:"RONALDO", num:"7",  c1:"#D0202E", c2:"#0b6b3a", stripes:false, gifts:"Rose = 5\nRosa = 15" },
+  ko:20, superAt:10, lang:"en", autoRestart:true, endPause:0.35,
+  chatVotes:true, chatL:"Messi", chatR:"Cr7", chatEvery:1, chatCooldown:0, showHint:true, hintPos:38,
   fill:false, sound:true, volume:0.6, musicOn:true, musicTrack:0, musicPick:-1, musicVol:0.45, leftVol:1, rightVol:1, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY
 };
 const KEY = "mvr_cfg_v3";
@@ -172,7 +172,7 @@ let cfg = JSON.parse(JSON.stringify(DEFAULTS));
 let legacyCfg = false;
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s){ legacyCfg = (s.chatEvery==null); cfg = deepMerge(cfg, s); } } catch(e) {}
 // 💬 Նոր չատ-կանոնը՝ ամեն 5 մեկնաբանությունը = 1 հարված (հին պահված կարգավորումները թարմացվում են մեկ անգամ)
-if(legacyCfg){ cfg.chatVotes = true; cfg.chatEvery = 5; cfg.chatCooldown = 0; }
+if(legacyCfg){ cfg.chatVotes = true; cfg.chatEvery = 1; cfg.chatCooldown = 0; }
 // 💬 Չատում գրում են բառեր՝ Messi / Cr7 (հին թվային «10» / «7»-ը ինքնաբերաբար փոխարինվում է)
 if(!cfg.chatL || /^\d+$/.test(String(cfg.chatL).trim())) cfg.chatL = "Messi";
 if(!cfg.chatR || /^\d+$/.test(String(cfg.chatR).trim())) cfg.chatR = "Cr7";
@@ -182,8 +182,10 @@ cfg.endPause = 0.35;
 // Նվերների ցանկը միշտ նորն է (հին պահված կարգավորումները չեն ազդում)։
 cfg.left.gifts = DEFAULTS.left.gifts;
 cfg.right.gifts = DEFAULTS.right.gifts;
-cfg.superAt = 8;
+cfg.superAt = 10;      // սուպեր հարվածը՝ 10+ միավոր (սովորական նվերը՝ 5, սուպեր նվերը՝ 15)
 cfg.ko = 20;
+// 💬 նոր կանոնը. 1 մեկնաբանություն = 1 SHOOT (հին պահված 5-ը փոխարինում ենք մեկ անգամ)
+try{ if(localStorage.getItem("mvr_units_v2")!=="1"){ cfg.chatEvery = 1; localStorage.setItem("mvr_units_v2","1"); } }catch(e){ cfg.chatEvery = 1; }
 // 💬 Չատի հուշումը (Messi / Cr7) միշտ ցուցադրվում է՝ հին պահված կարգավորումները չեն կարող անջատել այն։
 cfg.showHint = true;
 // Առաջին բացման ժամանակ (կամ հին պահված դատարկ արժեքների դեպքում) լրացնում ենք քո հաշիվը և դնում ամպային ռեժիմ։
@@ -544,7 +546,7 @@ function impact(t,power){
   sfx.hit();
 }
 function addPop(t, pts, info){
-  pops.push({t, pts, nick:info.nick||"", pic:info.pic, gift:info.gift||"", combo:info.combo||1, age:0, slot:pops.filter(p=>p.t===t).length%5});
+  pops.push({t, pts, nick:info.nick||"", pic:info.pic, gift:info.gift||"", demo:!!info.demo, combo:info.combo||1, age:0, slot:pops.filter(p=>p.t===t).length%5});
   if(pops.length>14) pops.shift();
 }
 function confetti(x,y,t,burst){
@@ -812,7 +814,7 @@ window.mvrDbg = {   // թեստերի համար (չի ազդում խաղի վ�
   get trackNames(){return MP3NAMES.slice()},
   get partsN(){return parts.length}, get pendingN(){return pending.length}, get popsN(){return pops.length}, get logN(){return wsLog.length},
   get mp3Count(){return mp3s.length}, get mp3Names(){return MP3NAMES.slice()},
-  musAdd:(f)=>musAdd(f), restoreMusic:()=>restoreMusic(),
+  musAdd:(f)=>musAdd(f), restoreMusic:()=>restoreMusic(), setDemo:(v)=>setDemo(!!v), get demoOn(){return demoOn}, get popList(){return pops.slice(-8).map(p=>({pts:p.pts, demo:!!p.demo, nick:p.nick}))},
   musicStart:()=>musicStart(),
   get hintPx(){return HINT_PX}, hintGeo:()=>hintGeo(), hintUI:()=>hintUI(), pinText:()=>pinText(),
   get waitT(){return waitT}, tick:(dt)=>{ update(dt==null?1/60:dt); }
@@ -824,14 +826,11 @@ const FAKE=["leo_fan","cr7forever","aram.ftbl","goat_10","siuuu777","anna_k","da
 let demoOn=false, demoTimer=null;
 function demoStep(){
   if(!demoOn) return;
-  const t=Math.random()<0.5?0:1, rs=rules[t];
-  if(rs.length){
-    const big=Math.random()<0.06, mids=rs.filter(x=>(x.pts??1)>=cfg.superAt && (x.pts??1)<=100), r = big && mids.length ? mids[0] : rs[0];
-    const n = big?1:1+((Math.random()*4)|0);
-    const nick=FAKE[(Math.random()*FAKE.length)|0];
-    score(t,(r.pts??1)*n,{user:nick,nick,gift:r.label,combo:n});
-  }
-  demoTimer=setTimeout(demoStep, 250+Math.random()*900);
+  const t=Math.random()<0.5?0:1;
+  // 🎬 դեմո՝ միայն 1 միավոր, առանց SUPER KICK-ի, անուն + սովորական նվերի արկղիկ
+  const nick=FAKE[(Math.random()*FAKE.length)|0];
+  score(t, 1, {user:nick, nick, gift:"", demo:true, combo:1});
+  demoTimer=setTimeout(demoStep, (250+Math.random()*900)*3);   // 3 անգամ դանդաղ
 }
 function setDemo(v){ demoOn=v; clearTimeout(demoTimer); if(v) demoStep(); }
 
@@ -1306,6 +1305,18 @@ function drawChatTally(l){
 
 function superRule(t){ return rules[t].filter(r=>(r.pts??0)>=cfg.superAt).sort((a,b)=>a.pts-b.pts)[0]; }
 function superTap(t){ const sr=superRule(t); score(t, sr?sr.pts:cfg.superAt, {gift:sr?sr.label:"", combo:1}); }
+// 🎁 սովորական նվերի արկղիկ (դեմոյի համար՝ առանց իսկական նվերի նկարի)
+function giftBoxIcon(cx, cy, s){
+  g.save(); g.translate(cx, cy);
+  const w=s*0.92, h=s*0.80, lw=Math.max(1, s*0.055);
+  const stroke=()=>{ g.strokeStyle="rgba(0,0,0,.45)"; g.lineWidth=lw; g.stroke(); };
+  rr(-w/2, -h*0.12, w, h*0.64, s*0.10); g.fillStyle="#f6b73c"; g.fill(); stroke();
+  rr(-w*0.56, -h*0.44, w*1.12, h*0.36, s*0.07); g.fillStyle="#ffd35c"; g.fill(); stroke();
+  g.fillStyle="#e04a44"; g.fillRect(-w*0.075, -h*0.44, w*0.15, h*0.96);
+  g.beginPath(); g.ellipse(-w*0.18, -h*0.50, s*0.17, s*0.10, -0.5, 0, Math.PI*2); g.fill();
+  g.beginPath(); g.ellipse(w*0.18, -h*0.50, s*0.17, s*0.10, 0.5, 0, Math.PI*2); g.fill();
+  g.restore();
+}
 function drawPops(l){
   for(const p of pops){
     const a=p.age, t=p.t, dx=DX();
@@ -1314,17 +1325,18 @@ function drawPops(l){
     const al = a<0.15 ? a/0.15 : a>1.7 ? Math.max(0,1-(a-1.7)/0.5) : 1;
     const sc = a<0.15 ? 0.6+a/0.15*0.4 : 1;
     g.save(); g.globalAlpha=al; g.translate(cx,yy); g.scale(sc,sc);
-    const gim = p.gift ? giftImg(p.gift) : null;
+    const gim = (!p.demo && p.gift) ? giftImg(p.gift) : null;
     const emo = (!gim && p.gift) ? " "+emojiFor(p.gift) : "";
     const label=`${p.nick?p.nick+"  ":""}+${fmt(p.pts)}${emo}`;
     g.font=font(24*k); const tw=Math.min(190*k,g.measureText(label).width);
-    const hasAv=!!(p.nick||p.pic), hgt=40*k, isz=gim?hgt*0.9:0;
-    const w=tw+(hasAv?64:30)*k+(gim?isz+hgt*0.2:0);
+    const hasAv=!!(p.nick||p.pic), hgt=40*k, isz=(gim||p.demo)?hgt*0.9:0;
+    const w=tw+(hasAv?64:30)*k+(isz?isz+hgt*0.2:0);
     rr(-w/2,-hgt/2,w,hgt,hgt/2); g.fillStyle=t===0?cfg.left.c1:cfg.right.c1; g.fill(); g.strokeStyle="#fff"; g.lineWidth=3*k; g.stroke();
     if(hasAv) avatar(-w/2+hgt/2, 0, hgt/2-5*k, p.pic, p.nick||"?", "rgba(0,0,0,.35)");
     const tx=-w/2+(hasAv?hgt+4*k:14*k), maxT=Math.max(20*k, w-(hasAv?hgt+4*k:14*k)-isz-hgt*0.24);
     txt(label, tx, 2*k, 20*k, "#fff","left",OUT,4*k,maxT);
     if(gim) g.drawImage(gim, w/2-isz-hgt*0.12, -isz/2, isz, isz);
+    else if(p.demo) giftBoxIcon(w/2-isz-hgt*0.12+isz/2, 0, isz*0.95);
     g.restore();
   }
 }
@@ -1409,9 +1421,10 @@ function sndUI(){ for(const [t,id] of [[0,"l"],[1,"r"]]) $(id+"_sndst").textCont
 function pinText(){
   const L=String(cfg.chatL||"Messi"), R=String(cfg.chatR||"Cr7"), need=Math.max(1,Math.round(cfg.chatEvery||5));
   const ln=String(cfg.left.name||"MESSI").toUpperCase(), rn=String(cfg.right.name||"RONALDO").toUpperCase();
-  if(cfg.lang==="hy") return "Գրիր չատում «"+L+"»՝ "+ln+"-ի, «"+R+"»՝ "+rn+"-ի համար։ Ամեն "+need+" մեկնաբանությունը = 1 SHOOT ⚽";
-  if(cfg.lang==="ru") return "Пиши в чат «"+L+"» — за "+ln+", «"+R+"» — за "+rn+". Каждые "+need+" комментария = 1 SHOOT ⚽";
-  return "Type «"+L+"» for "+ln+" or «"+R+"» for "+rn+" in the chat. "+need+" comments = 1 SHOOT ⚽";
+  const one=need<=1;
+  if(cfg.lang==="hy") return "Գրիր չատում «"+L+"»՝ "+ln+"-ի, «"+R+"»՝ "+rn+"-ի համար։ "+(one?"Ամեն մեկնաբանություն = 1 SHOOT ⚽":"Ամեն "+need+" մեկնաբանությունը = 1 SHOOT ⚽");
+  if(cfg.lang==="ru") return "Пиши в чат «"+L+"» — за "+ln+", «"+R+"» — за "+rn+". "+(one?"Каждый комментарий = 1 SHOOT ⚽":"Каждые "+need+" комментария = 1 SHOOT ⚽");
+  return "Type «"+L+"» for "+ln+" or «"+R+"» for "+rn+" in the chat. "+(one?"every comment = 1 SHOOT ⚽":need+" comments = 1 SHOOT ⚽");
 }
 let HINT_M=null;   // չափելու համար
 function hintGeo(){
@@ -1426,9 +1439,10 @@ function hintUI(){
   const b=$("hint"); if(!b) return;
   const CL=String(cfg.chatL||"Messi"), CR=String(cfg.chatR||"Cr7");
   const need=Math.max(1,Math.round(cfg.chatEvery||5));
-  const hy='💬 Գրիր չաթում <b>«'+CL+'»</b> կամ <b>«'+CR+'»</b><span class="s">ամեն '+need+' մեկնաբանություն = 1 SHOOT ⚽</span>';
-  const ru='💬 Пиши в чате <b>«'+CL+'»</b> или <b>«'+CR+'»</b><span class="s">каждые '+need+' комментариев = 1 SHOOT ⚽</span>';
-  const en='💬 Type <b>«'+CL+'»</b> or <b>«'+CR+'»</b> in chat<span class="s">every '+need+' comments = 1 SHOOT ⚽</span>';
+  const one=need<=1;
+  const hy='💬 Գրիր չաթում <b>«'+CL+'»</b> կամ <b>«'+CR+'»</b><span class="s">'+(one?'ամեն մեկնաբանություն = 1 SHOOT ⚽':'ամեն '+need+' մեկնաբանություն = 1 SHOOT ⚽')+'</span>';
+  const ru='💬 Пиши в чате <b>«'+CL+'»</b> или <b>«'+CR+'»</b><span class="s">'+(one?'каждый комментарий = 1 SHOOT ⚽':'каждые '+need+' комментариев = 1 SHOOT ⚽')+'</span>';
+  const en='💬 Type <b>«'+CL+'»</b> or <b>«'+CR+'»</b> in chat<span class="s">'+(one?'every comment = 1 SHOOT ⚽':'every '+need+' comments = 1 SHOOT ⚽')+'</span>';
   try{ b.innerHTML = cfg.lang==="hy" ? hy : cfg.lang==="ru" ? ru : en; }catch(e){ try{ b.textContent = "💬 «"+CL+"» / «"+CR+"»"; }catch(e2){} }
   cfg.showHint = true;          // 💬 միշտ երևում է
   b.hidden = false;
