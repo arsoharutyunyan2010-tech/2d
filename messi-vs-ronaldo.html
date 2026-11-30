@@ -276,9 +276,7 @@ function L(){
   // նույն չափը, ինչ ամենասկզբում, բայց ամբողջ բլոկը՝ էկրանի մեջտեղում
   const portrait = SH >= SW*1.05;
   const tip = tipMetrics();
-  const roundFs = Math.max(10, Math.min(18, W*0.040));   // LIVE · ՌԱՈՒՆԴ տողը՝ ավելի փոքր
-  const roundBand = roundFs*1.5;
-  const hdrH = tip.h + roundBand + 6*k + 2;              // պիլ + տող, առանց համընկնելու
+  const hdrH = tip.h + 4*k;                              // վերևում միայն 💬 պիլն է
   const legH=Math.max(38, 64*k);                         // նվերների քարտերը՝ կարճ (երկարությունը նույնն է)
   const chrome = hdrH + 8*k + legH + 10*k;
   const hintPad = cfg.showHint ? HINT_PX : 0;
@@ -295,8 +293,7 @@ function L(){
   const hdrY=oy;
   const legY=hdrY+hdrH+8*k;
   const bfY=legY+legH+10*k;
-  const roundCY=hdrY+hdrH-roundBand*0.5;
-  return {hdrY,hdrH,portrait,legY,legH,bfY,bfH,fansY:0,fansH:0,roundFs,roundCY};
+  return {hdrY,hdrH,portrait,legY,legH,bfY,bfH,fansY:0,fansH:0};
 }
 
 /* ============ AUDIO ============ */
@@ -1419,9 +1416,9 @@ function hintUI(){
   const CL=String(cfg.chatL||"M"), CR=String(cfg.chatR||"R");
   const need=Math.max(1,Math.round(cfg.chatEvery||5));
   const one=need<=1;
-  const hy='ԳՐԻՐ <b>«'+CL+'»</b> ԿԱՄ <b>«'+CR+'»</b><span class="s">'+(one?'ամեն մեկնաբանություն = 1 SHOOT ⚽':'ամեն '+need+' մեկնաբանություն = 1 SHOOT ⚽')+'</span>';
-  const ru='ПИШИ <b>«'+CL+'»</b> ИЛИ <b>«'+CR+'»</b><span class="s">'+(one?'каждый комментарий = 1 SHOOT ⚽':'каждые '+need+' комментария = 1 SHOOT ⚽')+'</span>';
-  const en='TYPE <b>"'+CL+'"</b> or <b>"'+CR+'"</b><span class="s">'+(one?'1 comment = 1 SHOOT ⚽':need+' comments = 1 SHOOT ⚽')+'</span>';
+  const hy='ԳՐԻՐ <b>«'+CL+'»</b> ԿԱՄ <b>«'+CR+'»</b>';
+  const ru='ПИШИ <b>«'+CL+'»</b> ИЛИ <b>«'+CR+'»</b>';
+  const en='TYPE <b>"'+CL+'"</b> or <b>"'+CR+'"</b>';
   try{ b.innerHTML = cfg.lang==="hy" ? hy : cfg.lang==="ru" ? ru : en; }catch(e){ try{ b.textContent = "💬 «"+CL+"» / «"+CR+"»"; }catch(e2){} }
   cfg.showHint = true;          // 💬 միշտ երևում է
   b.hidden = false;
