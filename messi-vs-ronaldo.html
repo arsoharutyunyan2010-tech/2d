@@ -13,12 +13,13 @@
   #mus:active{opacity:1;background:rgba(0,0,0,.72)}
   #mus.off{opacity:.45}
   /* 💬 վերևի հուշումը՝ ինչ գրել չատում */
-  /* 💬 TYP "10" or "7" — փոքր պիլ՝ ինքնաթիռի ու առյուծի արանքում */
+  /* 💬 «Գրիր չաթում Messi / Cr7» — պիլը՝ խաղի վերևում, ռաունդի տողից վերև */
   #hint{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:5;
-    padding:2px 8px 3px;border-radius:10px;background:rgba(8,12,26,.82);border:1.5px solid rgba(255,255,255,.45);
-    color:#fff;font-family:Arial,"Segoe UI",sans-serif;font-weight:900;white-space:nowrap;pointer-events:none;
-    font-size:12px;letter-spacing:.2px;text-shadow:0 1px 4px rgba(0,0,0,.9);
-    box-shadow:0 3px 10px rgba(0,0,0,.5);max-width:96vw;overflow:hidden;line-height:1.12}
+    padding:3px 10px 4px;border-radius:12px;background:rgba(8,12,26,.88);border:1.5px solid rgba(255,255,255,.55);
+    color:#fff;font-family:Arial,"Segoe UI",sans-serif;font-weight:900;white-space:normal;text-align:center;pointer-events:none;
+    font-size:15px;letter-spacing:.2px;text-shadow:0 1px 4px rgba(0,0,0,.9);
+    box-shadow:0 3px 10px rgba(0,0,0,.5);max-width:94vw;overflow:hidden;line-height:1.18}
+  #hint .s{display:block;font-size:.76em;font-weight:800;color:#cfd8ff;margin-top:2px}
   #hint[hidden]{display:none}
   #hint b{color:#ffd54a;font-size:1.1em}
   #fs{position:fixed;top:8px;right:8px;z-index:7;width:42px;height:42px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font:20px/1 Arial,sans-serif;opacity:.45;cursor:pointer;transition:opacity .25s}
@@ -56,7 +57,7 @@
 <canvas id="c"></canvas>
 <button id="gear" title="Կարգավորումներ (S)">⚙</button>
 <button id="mus" title="Երաժշտություն (M)">🎵</button>
-<div id="hint" hidden>TYP "<b id="hL">10</b>" or "<b id="hR">7</b>"</div>
+<div id="hint" hidden></div>
 <div id="wsbadge" hidden title="Սեղմիր՝ պատճառը տեսնելու համար"><span class="d"></span><span class="t"></span></div>
 <div id="panel" hidden>
   <button id="close" title="Փակել">✕</button>
@@ -72,7 +73,7 @@
   </div>
   <label class="chk"><input type="checkbox" id="demo"> Դեմո ռեժիմ (կեղծ նվերներ՝ փորձարկելու համար)</label>
   <label class="chk"><input type="checkbox" id="fill"> Խաղը լցնի ամբողջ էկրանը (միացրու, եթե LIVE-ում էկրանը մեծ է երևում և վերևից/ներքևից դատարկ տեղ կա)</label>
-  <div class="hint">Ստեղներ՝ 1 / 2 = +1, 3 / 4 = սուպեր, F / G = վերջնական նվեր (ավարտում է խաղը), R = նոր խաղ/ռաունդ, S = այս պանելը։</div>
+  <div class="hint">Ստեղներ՝ 1 / 2 = +1, 3 / 4 = սուպեր, R = նոր ռաունդ, S = այս պանելը։</div>
 
   <h3>Ձախ թիմ</h3>
   <div class="row"><div><label>Անուն</label><input type="text" id="l_name"></div><div style="flex:.4"><label>Համար</label><input type="text" id="l_num"></div></div>
@@ -80,7 +81,6 @@
   <label class="chk"><input type="checkbox" id="l_stripes"> Գծավոր մարզաշապիկ</label>
   <label>Նվերներ (ամեն տողում մեկը՝ <code>Անուն = միավոր</code>)</label>
   <textarea id="l_gifts"></textarea>
-  <label>🏁 Վերջնական նվեր (այս նվերը գալիս խաղն ավարտվում է, հաղթում է ձախը)</label><input type="text" id="l_final">
   <label>Ձայնը (հնչում է ամեն միավորի ժամանակ)։ Փոխելու համար ընտրիր այլ mp3</label><div class="row"><input type="file" id="l_snd" accept="audio/*"><button class="b" id="l_clr" style="flex:.45">Ջնջել</button></div><div class="hint" id="l_sndst"></div>
   <label>🔊 Մեսսիի ձայնի ուժգնությունը</label><input type="range" id="l_vol" min="0" max="1" step="0.05" style="width:100%">
   <button class="b" id="l_tst" style="width:100%">▶ Լսել Մեսսիի ձայնը</button>
@@ -91,7 +91,6 @@
   <label class="chk"><input type="checkbox" id="r_stripes"> Գծավոր մարզաշապիկ</label>
   <label>Նվերներ</label>
   <textarea id="r_gifts"></textarea>
-  <label>🏁 Վերջնական նվեր (ավարտում է խաղը, հաղթում է աջը)</label><input type="text" id="r_final">
   <label>Ձայնը (հնչում է ամեն միավորի ժամանակ)։ Փոխելու համար ընտրիր այլ mp3</label><div class="row"><input type="file" id="r_snd" accept="audio/*"><button class="b" id="r_clr" style="flex:.45">Ջնջել</button></div><div class="hint" id="r_sndst"></div>
   <label>🔊 Ռոնալդոյի ձայնի ուժգնությունը</label><input type="range" id="r_vol" min="0" max="1" step="0.05" style="width:100%">
   <button class="b" id="r_tst" style="width:100%">▶ Լսել Ռոնալդոյի ձայնը</button>
@@ -102,18 +101,14 @@
   <div class="hint">Ժամանակ չկա․ ռաունդը վերջանում է միայն այն ժամանակ, երբ մի թիմը մյուսին հրում-դուրս է հանում դաշտից։</div>
   <div class="row"><div><label>Սուպեր հարված՝ սկսած (միավոր)</label><input type="number" id="superAt" min="1"></div><div><label>Էկրանի լեզու</label><select id="lang"><option value="en">English</option><option value="hy">Հայերեն</option><option value="ru">Русский</option></select></div></div>
   <div class="hint">Սովորական ռաունդից հետո խաղը միանգամից սկսում է նոր ռաունդ (առանց սպասելու)։</div>
-  <label>🏁 Չեմպիոնի էկրանից հետո նոր ռաունդը՝ քանի՞ վայրկյանից (0 = սպասել R ստեղնին)</label><input type="number" id="finalPause" min="0" max="120">
   <label class="chk"><input type="checkbox" id="chatVotes"> Չատի ձայներ (ամեն մի քանի մեկնաբանությանը՝ 1 հարված)</label>
-  <div class="row"><div><label>Չատ՝ Մեսսիի թիվը</label><input type="text" id="chatL"></div><div><label>Չատ՝ Ռոնալդոյի թիվը</label><input type="text" id="chatR"></div></div>
+  <div class="row"><div><label>Չատում՝ Մեսսիի բառը</label><input type="text" id="chatL"></div><div><label>Չատում՝ Ռոնալդոյի բառը</label><input type="text" id="chatR"></div></div>
   <div class="row"><div><label>Քանի՞ մեկնաբանությանը = 1 հարված</label><input type="number" id="chatEvery" min="1" max="50"></div></div>
-  <div class="hint">Օրինակ՝ 5 → ամեն 5 հատ «<span id="chatEx">10</span>» մեկնաբանությունը 1 հարված Մեսսիին, ամեն 5 հատ «7»-ը՝ 1 հարված Ռոնալդոյին։ Առաջընթացը էկրանին երևում է որպես «10 · 3/5»։</div>
-  <div class="hint">💬 «TYP "10" or "7"» պիլը միշտ երևում է վերևում՝ Առյուծի ու ինքնաթիռի արանքում, և ինքն է հարմարվում էկրանի չափին։ Անջատել հնարավոր չէ։</div>
+  <div class="hint">Օրինակ՝ 5 → ամեն 5 հատ «<span id="chatEx">Messi</span>» բառը = 1 հարված Մեսսիին, ամեն 5 հատ «Cr7»-ը = 1 հարված Ռոնալդոյին։ Մեծատառ/փոքրատառ կապ չունի (MESSI, messi, Messi — նույնը)։</div>
+  <div class="hint">💬 Հուշումը («Գրիր չաթում «Messi» կամ «Cr7»») միշտ երևում է խաղի վերևում՝ «● LIVE · ՌԱՈՒՆԴ n / 20» տողի անմիջապես վերևում, և ինքն է հարմարվում էկրանի չափին։ Անջատել հնարավոր չէ։</div>
   <button class="b" id="hintCopy" style="width:100%">📋 Պատճենել հուշումը (pin-ի համար)</button>
   <div class="hint" id="hintCopySt">Չատում ամրացրու (pin) այս տեքստը, որ նորեկները միանգամից տեսնեն՝ ինչ գրել։</div>
 
-  <h3>🏁 Ստուգել չեմպիոնի անիմացիան</h3>
-  <div class="row"><button class="b" id="testFinalL" style="flex:1">Մեսսի չեմպիոն</button><button class="b" id="testFinalR" style="flex:1">Ռոնալդո չեմպիոն</button></div>
-  <div class="hint">Սեղմիր, պանելը կփակվի ու կտեսնես ավարտի անիմացիան։ Վերադառնալու համար՝ «R» կամ վերևի «Նոր ռաունդ» կոճակը։</div>
   <label class="chk"><input type="checkbox" id="sound"> Ձայներ</label>
   <label>Ձայնի ուժգնություն</label><input type="range" id="volume" min="0" max="1" step="0.05" style="width:100%">
 
@@ -127,7 +122,7 @@
   <label>Ո՞րն հնչի</label><select id="musicTrack"></select>
   <label>Երաժշտության ուժգնություն</label><input type="range" id="musicVol" min="0" max="1" step="0.05" style="width:100%">
   <div class="hint">⚠️ LIVE-ում մի՛ դիր հայտնի (իրավունքներով) երգեր — TikTok-ը ձայնը ճանաչում է և տալիս է <b>«Gifting suspended &amp; LIVE visibility restricted»</b> պատիժ։ Օգտագործիր իրավունքներից զերծ երաժշտություն կամ TikTok-ի Commercial Sounds։</div>
-  <div class="hint">Ընտրիր մի քանի mp3 (կամ մեկը) → երգը կհնչի անմիջապես և կպահվի հեռախոսում, այնպես որ հաջորդ անգամ նորից դնելու կարիք չկա։ «Բոլորը հերթով» = մեկը մյուսի հետևից, առանձին երգ ընտրելիս՝ այն անվերջ կրկնվում է։ Չեմպիոնի մեղեդին (սինթեզ) մնացել է անփոփոխ։</div>
+  <div class="hint">Ընտրիր մի քանի mp3 (կամ մեկը) → երգը կհնչի անմիջապես և կպահվի հեռախոսում, այնպես որ հաջորդ անգամ նորից դնելու կարիք չկա։ «Բոլորը հերթով» = մեկը մյուսի հետևից, առանձին երգ ընտրելիս՝ այն անվերջ կրկնվում է։</div>
 
 
   <h3>Կապ TikTok LIVE-ի հետ</h3>
@@ -165,10 +160,10 @@ const OLD_USER = d64("dXNlcjc3ODE1NzI2MTczOTQ=");     // նախկին (սխալ)
 const PRE_KEY  = ""; // բանալին միտումնավոր չի պահվում էջի մեջ (հանրային է)։
 const DEAD_KEY = d64("dGtfY2NlOWNjOTRmMDkzOGUyOGVlZTQ2YmJjZDQ4YTRkNzMwNjI0N2U2Y2Y1YmZlNTU2"); // սուսպենդված 4401
 const DEFAULTS = {
-  left:  { name:"MESSI",   num:"10", c1:"#75AADB", c2:"#1d2b53", stripes:true,  gifts:"TikTok = 1\nBFF Necklace / Friendship Necklace = 8", final:"Private Jet" },
-  right: { name:"RONALDO", num:"7",  c1:"#D0202E", c2:"#0b6b3a", stripes:false, gifts:"Rose = 1\nRosa = 8", final:"Leon the Kitten" },
-  ko:24, superAt:8, lang:"en", autoRestart:true, endPause:0.35,
-  chatVotes:true, chatL:"10", chatR:"7", chatEvery:5, chatCooldown:0, showHint:true, hintPos:38, finalPause:8,
+  left:  { name:"MESSI",   num:"10", c1:"#75AADB", c2:"#1d2b53", stripes:true,  gifts:"TikTok = 1\nBFF Necklace / Friendship Necklace = 8" },
+  right: { name:"RONALDO", num:"7",  c1:"#D0202E", c2:"#0b6b3a", stripes:false, gifts:"Rose = 1\nRosa = 8" },
+  ko:20, superAt:8, lang:"en", autoRestart:true, endPause:0.35,
+  chatVotes:true, chatL:"Messi", chatR:"Cr7", chatEvery:5, chatCooldown:0, showHint:true, hintPos:38,
   fill:false, sound:true, volume:0.6, musicOn:true, musicTrack:0, musicPick:-1, musicVol:0.45, leftVol:1, rightVol:1, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY
 };
 const KEY = "mvr_cfg_v3";
@@ -176,7 +171,10 @@ let cfg = JSON.parse(JSON.stringify(DEFAULTS));
 let legacyCfg = false;
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s){ legacyCfg = (s.chatEvery==null); cfg = deepMerge(cfg, s); } } catch(e) {}
 // 💬 Նոր չատ-կանոնը՝ ամեն 5 մեկնաբանությունը = 1 հարված (հին պահված կարգավորումները թարմացվում են մեկ անգամ)
-if(legacyCfg){ cfg.chatVotes = true; cfg.chatL = "10"; cfg.chatR = "7"; cfg.chatEvery = 5; cfg.chatCooldown = 0; }
+if(legacyCfg){ cfg.chatVotes = true; cfg.chatEvery = 5; cfg.chatCooldown = 0; }
+// 💬 Չատում գրում են բառեր՝ Messi / Cr7 (հին թվային «10» / «7»-ը ինքնաբերաբար փոխարինվում է)
+if(!cfg.chatL || /^\d+$/.test(String(cfg.chatL).trim())) cfg.chatL = "Messi";
+if(!cfg.chatR || /^\d+$/.test(String(cfg.chatR).trim())) cfg.chatR = "Cr7";
 // Հաղթանակից հետո նոր ռաունդը միշտ սկսվում է անմիջապես՝ անկախ հին պահված կարգավորումներից։
 cfg.autoRestart = true;
 cfg.endPause = 0.35;
@@ -184,8 +182,8 @@ cfg.endPause = 0.35;
 cfg.left.gifts = DEFAULTS.left.gifts;
 cfg.right.gifts = DEFAULTS.right.gifts;
 cfg.superAt = 8;
-cfg.ko = 24;
-// 💬 Կարճ հուշումը (TYP "10" or "7") միշտ ցուցադրվում է՝ հին պահված կարգավորումները չեն կարող անջատել այն։
+cfg.ko = 20;
+// 💬 Չատի հուշումը (Messi / Cr7) միշտ ցուցադրվում է՝ հին պահված կարգավորումները չեն կարող անջատել այն։
 cfg.showHint = true;
 // Առաջին բացման ժամանակ (կամ հին պահված դատարկ արժեքների դեպքում) լրացնում ենք քո հաշիվը և դնում ամպային ռեժիմ։
 if(!cfg.cloudUser || cfg.cloudUser === OLD_USER) cfg.cloudUser = PRE_USER;
@@ -199,9 +197,9 @@ function deepMerge(a,b){ for(const k in b){ if(b[k] && typeof b[k]==="object" &&
 function saveCfg(){ try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(e){} }
 
 const STR = {
-  en:{wins:"WINS!",draw:"DRAW!",next:"Next round in",top:"TOP FANS",superk:"SUPER KICK!",mvp:"MVP",ko:"KNOCKOUT!",sup:"SUPER",wait:"Next round starting soon",send:"",round:"ROUND",go:"KICK OFF!",champ:"CHAMPION!",again:"New match: press R"},
-  hy:{wins:"ՀԱՂԹԵՑ!",draw:"ՈՉ-ՈՔԻ!",next:"Նոր ռաունդ՝",top:"ԹՈՓ ՖԱՆԵՐ",superk:"ՍՈՒՊԵՐ ՀԱՐՎԱԾ!",mvp:"MVP",ko:"ՆՈԿԱՈՒՏ!",sup:"ՍՈՒՊԵՐ",wait:"Շուտով նոր ռաունդ",send:"",round:"ՌԱՈՒՆԴ",go:"ՍԿՍԵՑԻՆՔ!",champ:"ՉԵՄՊԻՈՆ!",again:"Նոր խաղ՝ սեղմիր R"},
-  ru:{wins:"ПОБЕДИЛ!",draw:"НИЧЬЯ!",next:"Новый раунд через",top:"ТОП ФАНАТЫ",superk:"СУПЕР УДАР!",mvp:"MVP",ko:"НОКАУТ!",sup:"СУПЕР",wait:"Скоро новый раунд",send:"",round:"РАУНД",go:"НАЧАЛИ!",champ:"ЧЕМПИОН!",again:"Новый матч: нажми R"}
+  en:{wins:"WINS!",draw:"DRAW!",next:"Next round in",top:"TOP FANS",superk:"SUPER KICK!",mvp:"MVP",ko:"KNOCKOUT!",sup:"SUPER",wait:"Next round starting soon",send:"",round:"ROUND",go:"KICK OFF!"},
+  hy:{wins:"ՀԱՂԹԵՑ!",draw:"ՈՉ-ՈՔԻ!",next:"Նոր ռաունդ՝",top:"ԹՈՓ ՖԱՆԵՐ",superk:"ՍՈՒՊԵՐ ՀԱՐՎԱԾ!",mvp:"MVP",ko:"ՆՈԿԱՈՒՏ!",sup:"ՍՈՒՊԵՐ",wait:"Շուտով նոր ռաունդ",send:"",round:"ՌԱՈՒՆԴ",go:"ՍԿՍԵՑԻՆՔ!"},
+  ru:{wins:"ПОБЕДИЛ!",draw:"НИЧЬЯ!",next:"Новый раунд через",top:"ТОП ФАНАТЫ",superk:"СУПЕР УДАР!",mvp:"MVP",ko:"НОКАУТ!",sup:"СУПЕР",wait:"Скоро новый раунд",send:"",round:"РАУНД",go:"НАЧАЛИ!"}
 };
 const S = () => STR[cfg.lang] || STR.en;
 
@@ -215,12 +213,7 @@ const GIFT_SRC = {
 };
 const GIFT_IMG = {};
 // Վերջնական նվերներ (ձեռքով կտրված են TikTok-ի նվերների պատկերներից)
-const FINAL_SRC = {
-  left : "data:image/png;base64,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",
-  right: "data:image/png;base64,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"
-};
-const FINAL_IMG = { left:new Image(), right:new Image() };
-FINAL_IMG.left.src = FINAL_SRC.left; FINAL_IMG.right.src = FINAL_SRC.right;
+// 🏁 «Վերջնական նվեր / չեմպիոն» գաղափարը հանված է խաղից
 for(const kk in GIFT_SRC){ const im=new Image(); im.src=GIFT_SRC[kk]; GIFT_IMG[kk]=im; }
 const GIFT_ART = {"bff necklace":"friendship necklace"};   // նույն նվերի նկարը
 const giftImg = n => { const k=(n||"").toLowerCase().trim(), kk=GIFT_ART[k]||k; const im=GIFT_IMG[kk]; return (im && im.complete && im.naturalWidth) ? im : null; };
@@ -270,33 +263,34 @@ const font = (px, w="900") => `${w} ${Math.max(6,px)}px ${FONT}`;
 
 function groundY(l){ return l.bfY + l.bfH - Math.min(l.bfH*0.14, Math.max(46, W*0.16)); }
 var HINT_PX=0;   // 💬 վերևի հուշման բարձրությունը (px) — դնում է hintUI()
+function tipMetrics(){
+  // 💬 հուշման պիլը՝ երկտող (բառ + «ամեն N մեկնաբանություն = 1 հարված»)
+  const fs = Math.max(11, Math.min(18, W*0.040));
+  return {fs, h: fs*2.55 + 10};
+}
 function L(){
   // նույն չափը, ինչ ամենասկզբում, բայց ամբողջ բլոկը՝ էկրանի մեջտեղում
   const portrait = SH >= SW*1.05;
-  const hdrH=150*k;
+  const tip = tipMetrics();
+  const roundFs = Math.max(13, Math.min(26, W*0.055));
+  const hdrH = tip.h + roundFs*1.55 + 10*k;
   const legH=Math.max(46, 84*k);
-  // 🏁 ազատ տեղ գավաթներից վերև՝ վերջնական նվերների պատկերների համար
-  const finH = portrait ? Math.max(78*k, W*0.21) : Math.max(32*k, W*0.065);
-  const chrome = finH + 12*k + hdrH + 8*k + legH + 10*k;
+  const chrome = hdrH + 8*k + legH + 10*k;
   const hintPad = cfg.showHint ? HINT_PX : 0;
   const bfH = portrait
     ? (cfg.fill ? Math.max(H*0.48, SH - chrome - hintPad - 8) : Math.min(H*0.42, W*0.86))
     : (H - chrome - 6*k);
   const total = chrome + bfH;
-  // ամբողջ բլոկը մի քիչ վերև (ոչ կենտրոնում)
-  // 🎯 բլոկը վերև (ինչպես նախկինում)
   const upShift = portrait ? Math.min(26, SH*0.028) : 0;
   let oy = (portrait && cfg.fill) ? Math.max(8, SH*0.010) : Math.max(0, (SH - total)/2 - Math.min(44, SH*0.048) - upShift);
-  // 💬 վերևի հուշումը չծածկի խաղը՝ եթե տեղը хватает, իջեցնում ենք բլոկը
   if(hintPad>0){
     if(portrait && cfg.fill) oy = hintPad + 6;
     else { const want=hintPad+6; if(oy<want && want+total<=SH-2) oy=want; }
   }
-  const finY=oy;
-  const hdrY=finY+finH+12*k;
+  const hdrY=oy;
   const legY=hdrY+hdrH+8*k;
   const bfY=legY+legH+10*k;
-  return {hdrY,hdrH,portrait,legY,legH,bfY,bfH,fansY:0,fansH:0,finY,finH};
+  return {hdrY,hdrH,portrait,legY,legH,bfY,bfH,fansY:0,fansH:0};
 }
 
 /* ============ AUDIO ============ */
@@ -363,7 +357,7 @@ function playClip(t){
 }
 
 /* ============ BACKGROUND MUSIC (browser-synthesised, no recordings) ============ */
-let musicGain=null, musTimer=null, musStep=0, musNext=0, musNoise=null, mp3Src=null, mp3Idx=0;
+let musicGain=null, musNoise=null, mp3Src=null, mp3Idx=0;
 const mp3s=[];
 const mFreq=m=>440*Math.pow(2,(m-69)/12);
 function mNoise(a){
@@ -431,25 +425,6 @@ function mkSeq(d){
     for(const x of d.p||[]) if(x[0]===s) mPad(t,x[1].map(mFreq),x[2]*sd,x[3]);
   };
 }
-// 🏆 Չեմպիոնի երաժշտությունը (հաղթական, սինթեզ) — չկա ընտրացանկում, հնչում է միայն խաղի ավարտին
-const FINAL_TRACK = { name:"Չեմպիոն", bpm:104, h:"X..xX..xX..xX..x",
-  k:[[0,.9],[4,.55],[8,.82],[12,.55]],
-  s:[[4,.26],[12,.26]],
-  b:[[0,45,2,.52],[4,48,1.6,.46],[8,50,1.6,.5],[12,43,1.6,.44]],
-  m:[[0,69,1.2,.17],[2,72,1.2,.15],[4,76,1.6,.18],[8,74,1.2,.15],[10,72,1.2,.14],[12,69,1.6,.16]],
-  p:[[0,[57,60,64,69],4,.11],[8,[59,62,67,71],4,.10]] };
-FINAL_TRACK.seq=mkSeq(FINAL_TRACK);
-let musChampion=false;
-
-function musicTick(){
-  if(!musicGain||!ac) return;
-  if(ac.state!=="running"){ musNext=0; return; }
-  if(!musChampion) return;          // սինթեզը միայն չեմպիոնի երաժշտության համար է
-  const tr=FINAL_TRACK;
-  const sd=(60/tr.bpm)/4, now=ac.currentTime;
-  if(!musNext||musNext<now) musNext=now+0.02;
-  while(musNext<now+0.3){ tr.seq(musStep,musNext,sd); musStep=(musStep+1)%16; musNext+=sd; }
-}
 function playMp3(){
   if(!mp3s.length||!musicGain||!ac) return;
   try{ if(mp3Src){ mp3Src.onended=null; mp3Src.stop(); } }catch(e){}
@@ -463,9 +438,8 @@ function playMp3(){
   s.start(); mp3Src=s;
 }
 function musicStop(){
-  if(musTimer){ clearInterval(musTimer); musTimer=null; }
   try{ if(mp3Src){ mp3Src.onended=null; mp3Src.stop(); } }catch(e){}
-  mp3Src=null; musStep=0; musNext=0;
+  mp3Src=null;
 }
 function musicStart(){
   musicStop();
@@ -473,24 +447,7 @@ function musicStart(){
   const a=audio(); if(!a) return;
   if(!musicGain){ musicGain=a.createGain(); musicGain.connect(master); }
   try{ musicGain.gain.cancelScheduledValues(a.currentTime); musicGain.gain.value=cfg.musicVol; }catch(e){}
-  if(musChampion){ musTimer=setInterval(musicTick,40); return; }
-  if(mp3s.length) playMp3();
-}
-// 🏆 Անմիջապես անջատում է հնչող 3 թրեքներից որևէ մեկը և միացնում չեմպիոնի երաժշտությունը
-function championMusic(){
-  musChampion=true; musStep=0; musNext=0;
-  try{ if(mp3Src){ mp3Src.onended=null; mp3Src.stop(); } }catch(e){}
-  mp3Src=null;
-  if(musTimer){ clearInterval(musTimer); musTimer=null; }
-  if(!cfg.musicOn) return;
-  const a=audio(); if(!a) return;
-  if(!musicGain){ musicGain=a.createGain(); musicGain.connect(master); }
-  try{ musicGain.gain.cancelScheduledValues(a.currentTime); musicGain.gain.value=cfg.musicVol; }catch(e){}
-  musTimer=setInterval(musicTick,40);
-}
-function normalMusic(){
-  if(!musChampion) return;
-  musChampion=false; musicStart();
+    if(mp3s.length) playMp3();
 }
 function duckMusic(hold){
   if(!musicGain||!ac) return;
@@ -507,7 +464,6 @@ function duckMusic(hold){
 function mkRun(){ return {score:0, fans:new Map(), kt:-1, kp:0, kq:0, hitDone:true, hx:0, hv:0, win:0, lose:0, fly:0, combo:{n:0,t:0}}; }
 let R=[mkRun(),mkRun()];
 let phase="play", endT=0, winner=-1, series=[0,0], roundNo=1, pending=[], waitT=0;
-let finalDone=false, finalT=-1, finalAt=0;   // 🏁 վերջնական նվերով ավարտված խաղ
 let pos=0, btnP=[0,0], koT=-1, ball={y:0,v:0,rot:0,spin:2,rest:0}, tsec=0, shake=0, flash=0, banner=null, lastTick=-1;
 const pops=[], parts=[], fx=[];
 const imgCache=new Map();
@@ -516,8 +472,7 @@ const DX=()=>{ const l=L(), u=Math.min(l.bfH*0.075, W*0.058), A=Math.max(0.22, M
 function img(url){ if(!url) return null; let e=imgCache.get(url); if(!e){ const im=new Image(); e={im,ok:false}; im.onload=()=>e.ok=true; im.referrerPolicy="no-referrer"; im.src=url; imgCache.set(url,e); if(imgCache.size>400) imgCache.delete(imgCache.keys().next().value); } return e.ok?e.im:null; }
 
 function newRound(){
-  R=[mkRun(),mkRun()]; phase="play"; winner=-1; roundNo++; koT=-1; pos=0; finalDone=false; finalT=-1; finalAt=0; chatCnt=[0,0]; waitT=0;
-  try{ normalMusic(); }catch(e){}
+  R=[mkRun(),mkRun()]; phase="play"; winner=-1; roundNo++; koT=-1; pos=0; chatCnt=[0,0]; waitT=0;
   banner={text:S().go, color:"#fff", t:0, life:1.6};
   sfx.whistle();
   const p=pending; pending=[]; p.forEach(a=>score(...a));
@@ -533,40 +488,14 @@ function endRound(){
   for(let i=0;i<160;i++) confetti(W*Math.random(), -20*k, winner);
 }
 
-function finalName(t){ return String((t?cfg.right:cfg.left).final||"").trim(); }
-function finalTeamFor(name){
-  const n=String(name||"").trim().toLowerCase().replace(/^\[|\]$/g,"").replace(/\s+/g," ");
-  if(!n) return -1;
-  const l=finalName(0).toLowerCase().replace(/\s+/g," "), r=finalName(1).toLowerCase().replace(/\s+/g," ");
-  if(l && n===l) return 0;
-  if(r && n===r) return 1;
-  return -1;
-}
-// 🏁 Վերջնական նվերը՝ խաղն ավարտվում է այս պահին, հաղթում է նվերը ուղարկած թիմը
-function finalWin(t){
-  if(finalDone) return; finalDone=true; finalT=t; finalAt=performance.now();
-  const nm=finalName(t)||"—";
-  if(phase!=="play") phase="play";          // եթե ռաունդի ավարտի անիմացիան էր գնում՝ սկսում ենք նորից
-  R[t].score = Math.max(R[t].score+1, R[1-t].score + Math.max(1,cfg.ko));
-  banner={text:"🏁 "+team(t).name+" — FINAL", color:"#ffd54a", t:0, life:2.4};
-  try{ logWS("🏁 Վերջնական նվեր՝ «"+nm+"» → հաղթողը՝ "+team(t).name); }catch(e){}
-  endRound();
-  winner=t; finalDone=true; finalT=t;   // endRound-ը կարող է զրոյացնել, վերահաստատում ենք
-  banner=null;   // չեմպիոնի էկրանն ինքն է ցույց տալիս ամեն ինչ
-  shake=1; flash=1;
-  for(let i=0;i<180;i++) confetti(W*Math.random(), -20*k, t);
-  try{ sfx.superk(); setTimeout(()=>sfx.cheer(),250); }catch(e){}
-  try{ championMusic(); }catch(e){}
-}
-
 function score(t, pts, info){
   info=info||{};
   if(!(pts>0)) return;
   pts = Math.round(pts*100)/100;
   if(!info.queued){ addPop(t, pts, info); playClip(t); }
-  // ⏳ Եթե ռաունդն ավարտված ա կամ չեմպիոնի էկրանն ա՝ ոչինչ չենք գցում.
-  //    նվերը պահվում ա հերթում ու նոր ռաունդի առաջին վայրկյանին հաշվվում ա։
-  if(finalDone || phase!=="play"){
+  // ⏳ Եթե ռաունդի ավարտի անիմացիան ա գնում՝ նվերը պահվում ա հերթում ու
+  //    նոր ռաունդի առաջին վայրկյանին հաշվվում ա։
+  if(phase!=="play"){
     if(pending.length<600) pending.push([t,pts,Object.assign({},info,{queued:true})]);
     return;
   }
@@ -823,9 +752,8 @@ function handle(type, d){
       if(delta<=0) return;
     }
     const lname=name.toLowerCase().trim(), nname=nrm(name);
-    const finT=finalTeamFor(name);
     let hitT=-1, hitPer=0;
-    if(finT<0) for(let t=0;t<2;t++){
+    for(let t=0;t<2;t++){
       const rule=rules[t].find(r=>ruleHit(r,lname,nname,id));
       if(rule){ hitT=t; hitPer=(rule.pts!=null?rule.pts:Math.max(1,diamonds)); break; }
     }
@@ -834,20 +762,21 @@ function handle(type, d){
     if(dkey && !giftSeen.has(dkey)){
       giftSeen.add(dkey);
       const tag="«"+name+"»"+(id && id!==name?" · id="+id:"")+(diamonds?" · "+diamonds+"💎":"");
-      if(finT>=0) logWS("🏁 "+tag+" → END GAME նվեր ("+(finT?"RONALDO":"MESSI")+")");
-      else if(hitT>=0) logWS("🎁 "+tag+" → "+(hitT?"RONALDO":"MESSI")+" +"+hitPer+(hitPer>=cfg.superAt?" (SUPER KICK)":""));
+      if(hitT>=0) logWS("🎁 "+tag+" → "+(hitT?"RONALDO":"MESSI")+" +"+hitPer+(hitPer>=cfg.superAt?" (SUPER KICK)":""));
       else logWS("🎁 "+tag+" → կանոնների մեջ չկա · ավելացրու «"+(id||name)+" = 1»");
     }
     if(giftLogN++<20) logWS("🎁 նվեր եկավ՝ «"+name+"» ×"+delta);
-    if(finT>=0){ finalWin(finT); return; }
     if(hitT>=0){
       if(giftLogN++<20) logWS("🎁 "+name+" ×"+delta+" → "+(hitT?"RONALDO":"MESSI")+" +"+(hitPer*delta));
       score(hitT, hitPer*delta, Object.assign(u,{gift:name, combo:rc}));
       return;
     }
   } else if(type==="chat" && cfg.chatVotes){
-    const u=userOf(d); const c=(d.comment||"").trim().toLowerCase();
-    const t = c===cfg.chatL.toLowerCase() ? 0 : c===cfg.chatR.toLowerCase() ? 1 : -1;
+    const u=userOf(d);
+    // 💬 «Messi» / «Cr7» — մեծատառ/փոքրատառ կապ չունի, կետադրությունը՝ անտեսվում
+    const c=String(d.comment||"").trim().toLowerCase().replace(/[.,!?¡¿]+$/,"").trim();
+    const wL=String(cfg.chatL||"Messi").trim().toLowerCase(), wR=String(cfg.chatR||"Cr7").trim().toLowerCase();
+    const t = c===wL ? 0 : c===wR ? 1 : -1;
     if(t<0) return;
     const now=performance.now(), last=chatCd.get(u.user)||0;
     if(cfg.chatCooldown>0 && now-last < cfg.chatCooldown*1000) return;
@@ -869,14 +798,14 @@ setInterval(()=>{ const now=performance.now(); for(const [kk,v] of streaks) if(n
 window.mvrHandle = handle; // for testing
 window.mvrDbg = {   // թեստերի համար (չի ազդում խաղի վրա)
   get phase(){return phase}, get winner(){return winner}, get series(){return series.slice()},
-  get scores(){return [R[0].score,R[1].score]}, get finalDone(){return finalDone}, get finalT(){return finalT},
+  get scores(){return [R[0].score,R[1].score]},
   get roundNo(){return roundNo}, get cfg(){return cfg}, get tracks(){return MP3NAMES.slice()},
-  get finalSrc(){return FINAL_SRC}, get L(){return L()}, newRound:()=>newRound(), finalTeamFor,
-  get musChampion(){return musChampion}, get finalTrack(){return FINAL_TRACK.name}, get trackNames(){return MP3NAMES.slice()},
+  get L(){return L()}, newRound:()=>newRound(),
+  get trackNames(){return MP3NAMES.slice()},
   get partsN(){return parts.length}, get pendingN(){return pending.length}, get popsN(){return pops.length}, get logN(){return wsLog.length},
   get mp3Count(){return mp3s.length}, get mp3Names(){return MP3NAMES.slice()},
   musAdd:(f)=>musAdd(f), restoreMusic:()=>restoreMusic(),
-  musicStart:()=>musicStart(), championMusic:()=>championMusic(), normalMusic:()=>normalMusic(),
+  musicStart:()=>musicStart(),
   get hintPx(){return HINT_PX}, hintGeo:()=>hintGeo(), hintUI:()=>hintUI(), pinText:()=>pinText(),
   get waitT(){return waitT}, tick:(dt)=>{ update(dt==null?1/60:dt); }
 };
@@ -1170,14 +1099,9 @@ function update(dt){
   if(phase==="end"){
     endT-=dt;
     if(winner>=0){ const lo=R[1-winner]; lo.hx=1; lo.hv=0; lo.fly=Math.min(1,lo.fly+dt/1.1); if(lo.fly>=1) R[winner].win=Math.min(1,R[winner].win+dt*3); }
-    if(endT<=0){ if(finalDone){ phase="wait"; waitT=0; } else if(cfg.autoRestart) newRound(); else { phase="wait"; waitT=0; } }
+    if(endT<=0){ if(cfg.autoRestart) newRound(); else { phase="wait"; waitT=0; } }
   }
-  // 🏁 չեմպիոնի էկրանը որոշ վայրկյանից հետո ինքնաշխատ սկսում է նոր ռաունդ (եթե finalPause>0)
-  if(phase==="wait"){
-    waitT+=dt;
-    const fp=Number(cfg.finalPause);
-    if(isFinite(fp) && fp>0 && waitT>=fp) newRound();
-  }
+  if(phase==="wait") waitT+=dt;
   btnP=btnP.map(v=>Math.max(0,v-dt*4));
   if(koT>=0){ koT-=dt; if(koT<0){ if(phase==="play" && Math.abs(R[0].score-R[1].score)>=Math.max(1,cfg.ko)) endRound(); } }
   for(let t=0;t<2;t++){ const r=R[t];
@@ -1226,7 +1150,7 @@ function draw(){
   for(const p of parts){ const a=1-p.age/p.life; g.globalAlpha=Math.min(1,a*2); if(p.type==="c"){ g.save(); g.translate(p.x,p.y); g.rotate(p.rot); g.fillStyle=p.c; g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); g.restore(); } else { circle(p.x,p.y,p.s*a,p.c); } }
   g.globalAlpha=1;
   if(flash>0){ g.fillStyle=`rgba(255,255,255,${flash*0.6})`; g.fillRect(0,0,W,H); }
-  if(banner && !finalDone) drawBanner(l);
+  if(banner) drawBanner(l);
   if(phase!=="play") drawEnd(l);
   drawStatusDot();
   g.restore();
@@ -1301,40 +1225,21 @@ function drawBall(x,y,r){
 }
 function starBurst(x,y,r,col){ g.beginPath(); for(let i=0;i<24;i++){ const a=i*Math.PI/12, rr2=i%2?r*0.7:r; g.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2);} g.closePath(); g.fillStyle=col; g.fill(); g.strokeStyle="#fff"; g.lineWidth=3*k; g.stroke(); }
 function drawHeader(l){
-  const y=l.hdrY, h=l.hdrH, pad=W*0.014, pw=W*0.315, bh=h*0.66;
-  // ● LIVE պիտակ՝ մեջտեղում
-  const lw=W*0.112, lh=Math.min(bh*0.34, h*0.16);
-  rr(W/2-lw/2,y,lw,lh,lh*0.34); g.fillStyle="#ff2d55"; g.fill();
-  g.fillStyle="#fff"; g.beginPath(); g.arc(W/2-lw*0.3,y+lh*0.5,lh*0.14,0,Math.PI*2); g.fill();
-  txt("LIVE",W/2+lw*0.07,y+lh*0.5+1*k,lh*0.54,"#fff","center",null,0,lw*0.6);
-  const ko=Math.max(1,cfg.ko), diff=R[0].score-R[1].score, fr=Math.min(1,Math.abs(diff)/ko);
-  txt(S().round+" "+roundNo+" · "+Math.min(ko,Math.round(Math.abs(diff)))+" / "+ko, W/2, y+lh+bh*0.26, bh*0.30, "#ffd54a","center",OUT,5*k, W*0.31);
-  // առավելության բարակ գիծ
-  const pbw=W*0.2, pbh=Math.max(4*k,bh*0.075), pbx=W/2-pbw/2, pby=y+bh-pbh*1.3;
-  rr(pbx,pby,pbw,pbh,pbh/2); g.fillStyle="rgba(255,255,255,.18)"; g.fill();
-  if(diff!==0){ g.save(); rr(pbx,pby,pbw,pbh,pbh/2); g.clip(); g.fillStyle=diff>0?cfg.left.c1:cfg.right.c1; const w2=pbw/2*fr; g.fillRect(diff>0?W/2-w2:W/2,pby,w2,pbh); g.restore(); }
-  g.fillStyle="#fff"; g.fillRect(W/2-Math.max(1,k),pby-pbh*0.4,Math.max(2,2*k),pbh*1.8);
-  // թիմերի ցուցատախտակներ
-  for(let t=0;t<2;t++){
-    const tm=team(t);
-    const x0 = t===0 ? pad : W-pad-pw, x1 = t===0 ? pad+pw : W-pad, sk=pw*0.13;
-    g.beginPath();
-    if(t===0){ g.moveTo(x0,y); g.lineTo(x1,y); g.lineTo(x1-sk,y+bh); g.lineTo(x0,y+bh); }
-    else { g.moveTo(x0+sk,y); g.lineTo(x1,y); g.lineTo(x1,y+bh); g.lineTo(x0,y+bh); }
-    g.closePath();
-    const gr=g.createLinearGradient(0,y,0,y+bh); gr.addColorStop(0,shade(tm.c1,1.18)); gr.addColorStop(1,shade(tm.c1,0.78)); g.fillStyle=gr; g.fill();
-    g.strokeStyle="#fff"; g.lineWidth=Math.max(1.5,2.6*k); g.stroke();
-    const sbw=pw*0.44, sbx = t===0 ? x0+4*k : x1-4*k-sbw;
-    rr(sbx,y+bh*0.07,sbw,bh*0.86,bh*0.2); g.fillStyle="rgba(8,10,24,.85)"; g.fill();
-    txt("🏆", sbx+sbw/2, y+bh*0.255, bh*0.30, "#ffd54a","center",null,0,sbw-6*k);
-    txt(fmt(series[t]), sbx+sbw/2, y+bh*0.705, bh*0.52, "#fff","center",OUT,4*k,sbw-10*k);
-    const nx = t===0 ? (sbx+sbw + x1-sk)/2 : (x0+sk + sbx)/2;
-    const nw = t===0 ? (x1-sk-(sbx+sbw))-8*k : (sbx-(x0+sk))-8*k;
-    txt(tm.name, nx, y+bh*0.5, bh*0.3, "#fff","center",OUT,Math.max(3,5*k),Math.max(10,nw));
-  }
-  drawFinalRow(l);
+  const y=l.hdrY, h=l.hdrH, pad=W*0.014;
+  const ko=Math.max(1,cfg.ko), diff=R[0].score-R[1].score;
+  const line=S().round+" "+roundNo+" · "+Math.min(ko,Math.round(Math.abs(diff)))+" / "+ko;
+  // ● LIVE + ռաունդի տողը՝ մեկ տողով, նվերների նկարների անմիջապես վերևում
+  const fs=Math.max(12, Math.min(h*0.30, W*0.056)), cy=y+h-fs*0.85-3*k;
+  g.font=font(fs);
+  const lw=fs*2.35, lh=fs*1.16;
+  const tw=Math.min(W*0.60, g.measureText(line).width);
+  const total=lw+fs*0.55+tw, x0=(W-total)/2;
+  rr(x0,cy-lh/2,lw,lh,lh*0.34); g.fillStyle="#ff2d55"; g.fill();
+  g.fillStyle="#fff"; g.beginPath(); g.arc(x0+lh*0.52,cy,lh*0.13,0,Math.PI*2); g.fill();
+  txt("LIVE", x0+lh*0.80, cy, lh*0.50, "#fff", "left", null, 0, lw-lh*0.95);
+  txt(line, x0+lw+fs*0.55, cy, fs, "#ffd54a", "left", OUT, Math.max(3,4.5*k), W-x0-lw-fs*0.55-pad);
   drawChatTally(l);
-  // նվերների պատկերները՝ վերևում (երկու թիմերը կողք-կողքի)
+  // նվերների պատկերները՝ տողի տակ
   const sy=l.legY, sh=l.legH, gap=W*0.008;
   const n=Math.max(1, Math.min(8, rules[0].length+rules[1].length));
   const cw=(W-pad*2-gap*(n-1))/n;
@@ -1362,56 +1267,27 @@ function drawHeader(l){
   }
 }
 
-// 💬 Չատի հաշվիչը՝ դաշտի վերևի անկյուններում (10 · 3/5)
+// 💬 Չատի բառերը (💬Messi / 💬Cr7) + 🏆 հաղթանակների հաշվիչները՝ դաշտի վերևի անկյուններում
 function drawChatTally(l){
-  if(!cfg.chatVotes) return;
-  const need=Math.max(1, Math.round(cfg.chatEvery||5));
-  const fs=Math.max(10, Math.min(15, W*0.032));
-  g.save();
-  g.font=font(fs); g.textBaseline="middle"; g.textAlign="left";
-  for(let t=0;t<2;t++){
-    const label=(t?cfg.chatR:cfg.chatL)+" · "+chatCnt[t]+"/"+need;
-    const w=g.measureText(label).width+fs*2.35, h=fs*1.85;
-    const x = t===0 ? W*0.022 : W*0.978-w;
-    const y = l.bfY + Math.max(4, 6*k);
-    rr(x,y,w,h,h/2);
-    g.fillStyle="rgba(0,0,0,.42)"; g.fill();
-    g.strokeStyle=(t?cfg.right.c1:cfg.left.c1); g.lineWidth=Math.max(1.5,2*k); g.stroke();
-    g.fillStyle="#fff"; g.fillText("💬", x+fs*0.55, y+h/2);
-    g.fillStyle="#ffd54a"; g.fillText(label, x+fs*1.6, y+h/2);
-  }
+  const fs=Math.max(11, Math.min(17, W*0.037));
+  const y=l.bfY+Math.max(4,6*k), hh=fs*1.9;
+  g.save(); g.font=font(fs); g.textBaseline="middle";
+  const chip=(x,text,col,fromRight)=>{
+    const w=g.measureText(text).width+fs*1.6, x0=fromRight?x-w:x;
+    rr(x0,y,w,hh,hh/2); g.fillStyle="rgba(0,0,0,.5)"; g.fill();
+    g.strokeStyle=col; g.lineWidth=Math.max(1.5,2*k); g.stroke();
+    g.fillStyle="#fff"; g.textAlign="center"; g.fillText(text,x0+w/2,y+hh/2);
+    return w;
+  };
+  let x=W*0.022;
+  x+=chip(x,"🏆 "+fmt(series[0]),"#ffd54a",false)+fs*0.32;
+  if(cfg.chatVotes) chip(x,"💬"+String(cfg.chatL||"Messi"),cfg.left.c1,false);
+  x=W*0.978;
+  x-=chip(x,"🏆 "+fmt(series[1]),"#ffd54a",true)+fs*0.32;
+  if(cfg.chatVotes) chip(x,"💬"+String(cfg.chatR||"Cr7"),cfg.right.c1,true);
   g.restore();
 }
 
-// 🏁 Վերջնական նվերներ՝ փոքրիկ նկարներ + «END GAME / MESSI WINS» պիտակներ
-function drawFinalRow(l){
-  const h=l.finH, y=l.finY;
-  const cy=y+h*0.72;
-  const r=Math.min(h*0.24, W*0.075);
-  for(let t=0;t<2;t++){
-    const tm=team(t);
-    const cx = t===0 ? W*0.255 : W*0.745;
-    // պիտակները՝ նկարի վերևում
-    txt("END GAME", cx, y+h*0.12, Math.min(h*0.15, W*0.036), "#ffd54a", "center", OUT, Math.max(2.5,3*k), W*0.44);
-    txt(t===0?"MESSI WINS":"CR7 WIN", cx, y+h*0.32, Math.min(h*0.22, W*0.052), "#fff", "center", OUT, Math.max(3,4*k), W*0.46);
-    // շրջանակ + նկար
-    g.beginPath(); g.arc(cx,cy,r*1.14,0,Math.PI*2);
-    g.fillStyle="rgba(255,255,255,.09)"; g.fill();
-    g.lineWidth=Math.max(2,3*k);
-    g.strokeStyle = (finalT===t) ? "#ffd54a" : tm.c1;
-    g.stroke();
-    const im = FINAL_IMG[t===0?"left":"right"];
-    const d=r*2.05;
-    if(im && im.complete && im.naturalWidth){
-      const sc=Math.min(d/im.naturalWidth, d/im.naturalHeight);
-      const w=im.naturalWidth*sc, hh=im.naturalHeight*sc;
-      g.drawImage(im, cx-w/2, cy-hh/2, w, hh);
-    } else {
-      g.font=font(d*0.62); g.textAlign="center"; g.textBaseline="middle";
-      g.fillStyle="#fff"; g.fillText(t===0?"✈️":"🦁", cx, cy);
-    }
-  }
-}
 function superRule(t){ return rules[t].filter(r=>(r.pts??0)>=cfg.superAt).sort((a,b)=>a.pts-b.pts)[0]; }
 function superTap(t){ const sr=superRule(t); score(t, sr?sr.pts:cfg.superAt, {gift:sr?sr.label:"", combo:1}); }
 function drawPops(l){
@@ -1453,37 +1329,7 @@ function drawEnd(l){
     txt("🏆 "+tm.name+" "+st.wins, 0, 0, Math.min(H*0.09,78*k), "#ffd54a","center",OUT,Math.max(6*k,H*0.018),W*0.8);
     g.restore();
   } else txt(st.draw, W/2, cy, Math.min(H*0.09,82*k), "#fff","center",OUT,Math.max(6*k,H*0.018),W*0.8);
-  // 🏁 Չեմպիոնի անիմացիա՝ միայն վերջնական նվերից հետո
-  if(finalDone && winner>=0){
-    const tt=finalAt ? (performance.now()-finalAt)/1000 : 2;
-    const cx0=W/2, cy0=l.bfY+l.bfH*0.46;
-    // ոսկե ճառագայթներ
-    g.save(); g.translate(cx0,cy0); g.rotate(tt*0.55);
-    for(let i=0;i<12;i++){
-      g.rotate(Math.PI/6);
-      g.beginPath(); g.moveTo(0,0); g.lineTo(-W*0.045,-W*0.52); g.lineTo(W*0.045,-W*0.52); g.closePath();
-      g.fillStyle="rgba(255,213,74,"+(0.05+0.035*(0.5+0.5*Math.sin(tt*3+i))).toFixed(3)+")"; g.fill();
-    }
-    g.restore();
-    // CHAMPION
-    const sc=1+0.06*Math.sin(tt*6);
-    g.save(); g.translate(cx0, cy0+l.bfH*0.055); g.scale(sc,sc);
-    txt(st.champ, 0, 0, Math.min(H*0.052, 44*k), "#ffd54a", "center", OUT, Math.max(5*k,H*0.012), W*0.72);
-    g.restore();
-    // հաղթող թիմի վերջնական նվերի պատկերը՝ թռչկոտելով
-    const im=FINAL_IMG[winner?"right":"left"];
-    if(im && im.complete && im.naturalWidth){
-      const d=Math.min(W*0.30, l.bfH*0.30);
-      const s2=Math.min(d/im.naturalWidth, d/im.naturalHeight);
-      const w=im.naturalWidth*s2, hh=im.naturalHeight*s2;
-      const bob=Math.sin(tt*3.2)*d*0.06;
-      g.save(); g.shadowColor="rgba(255,213,74,.65)"; g.shadowBlur=Math.min(28, d*0.35);
-      g.drawImage(im, cx0-w/2, cy0+l.bfH*0.24+bob-hh/2, w, hh);
-      g.restore();
-    }
-  }
-  const bottom = finalDone ? st.again : st.wait;
-  if(finalDone || !(phase==="end" && cfg.autoRestart)) txt(bottom, W/2, l.bfY+l.bfH*0.92 - 6*k, 30*k, "#fff","center",OUT,6*k);
+  if(!(phase==="end" && cfg.autoRestart)) txt(st.wait, W/2, l.bfY+l.bfH*0.92 - 6*k, 30*k, "#fff","center",OUT,6*k);
 }
 function drawStatusDot(){
   // Կարգավիճակը ցուցադրվում է էջի վրա (#wsbadge), որովհետև հայերեն տեքստը canvas-ում կարող է չերևալ որոշ հեռախոսներում։
@@ -1524,7 +1370,7 @@ function updStatus(){ const m={on:"🟢 միացված է, նվերները գա
 }
 const binds=[["l_name","left.name"],["l_num","left.num"],["l_c1","left.c1"],["l_c2","left.c2"],["l_stripes","left.stripes"],["l_gifts","left.gifts"],
   ["r_name","right.name"],["r_num","right.num"],["r_c1","right.c1"],["r_c2","right.c2"],["r_stripes","right.stripes"],["r_gifts","right.gifts"],
-  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["finalPause","finalPause"],["fill","fill"],["l_final","left.final"],["r_final","right.final"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
+  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["fill","fill"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
 const getP=(p)=>p.split(".").reduce((o,kk)=>o[kk],cfg);
 const setP=(p,v)=>{ const ks=p.split("."), last2=ks.pop(); ks.reduce((o,kk)=>o[kk],cfg)[last2]=v; };
 function fillForm(){ sndUI(); for(const [id,p] of binds){ const el=$(id), v=getP(p); if(el.type==="checkbox") el.checked=!!v; else el.value=v; } $("demo").checked=demoOn; updStatus(); hintUI(); musUI(); }
@@ -1543,9 +1389,9 @@ document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible"){ keepAwake(); if(!wsPaused && wsState!=="on" && wsState!=="manual"){ wsFail=0; connect(); } }
 });
 function sndUI(){ for(const [t,id] of [[0,"l"],[1,"r"]]) $(id+"_sndst").textContent = SND[t] ? "✅ քո ֆայլն է միացված" : "Հիմա՝ սկզբնական ձայնը (Ankara Messi / Siuuu)"; }
-/* ---- 💬 չատի հուշում՝ ինչ գրել (կարճ՝ TYP "10" or "7") + տեքստ pin-ի համար ---- */
+/* ---- 💬 չատի հուշում՝ ինչ գրել (Messi / Cr7) + տեքստ pin-ի համար ---- */
 function pinText(){
-  const L=String(cfg.chatL||"10"), R=String(cfg.chatR||"7"), need=Math.max(1,Math.round(cfg.chatEvery||5));
+  const L=String(cfg.chatL||"Messi"), R=String(cfg.chatR||"Cr7"), need=Math.max(1,Math.round(cfg.chatEvery||5));
   const ln=String(cfg.left.name||"MESSI").toUpperCase(), rn=String(cfg.right.name||"RONALDO").toUpperCase();
   if(cfg.lang==="hy") return "Գրիր չատում «"+L+"»՝ "+ln+"-ի, «"+R+"»՝ "+rn+"-ի համար։ Ամեն "+need+" մեկնաբանությունը = 1 հարված ⚽";
   if(cfg.lang==="ru") return "Пиши в чат «"+L+"» — за "+ln+", «"+R+"» — за "+rn+". Каждые "+need+" комментария = 1 удар ⚽";
@@ -1553,33 +1399,21 @@ function pinText(){
 }
 let HINT_M=null;   // չափելու համար
 function hintGeo(){
-  // 🎯 պիլը՝ Առյուծի ու ինքնաթիռի արանքում, նույն բարձրության վրա ինչ նրանք
-  const b=$("hint");
+  // 💬 պիլը՝ խաղի վերևում, «● LIVE · ՌԱՈՒՆԴ n / 20» տողի անմիջապես վերևում
   let lay=null; try{ lay=L(); }catch(e){}
-  const txt=(b && (b.textContent||"").trim()) || 'TYP "10" or "7"';
-  if(!lay) return {top:Math.max(4, SH*0.14), fs:12, txt};
-  const r  = Math.min(lay.finH*0.24, W*0.075)*1.02;         // պատկերների շրջանակի շառավիղը
-  const cy = lay.finY + lay.finH*0.72;                        // պատկերների կենտրոնը
-  const gap = Math.max(60, (W*0.745 - W*0.255) - r*2 - 10);   // արանքի լայնությունը (px)
-  let fs = Math.min(18, Math.max(9, gap/8));
-  try{
-    HINT_M = HINT_M || document.createElement("canvas").getContext("2d");
-    if(HINT_M){
-      for(let s=18; s>=9; s-=0.5){
-        HINT_M.font='900 '+s+'px Arial, "Segoe UI", sans-serif';
-        if(HINT_M.measureText(txt).width + 19 <= gap){ fs=s; break; }
-        fs=9;
-      }
-    }
-  }catch(e){}
-  const h = fs*1.12 + 8;                                      // պիլի մոտավոր բարձրությունը
-  return {top: Math.max(2, cy - h/2), fs, txt, gap, cy};
+  const tip=tipMetrics();
+  if(!lay) return {top:Math.max(4, SH*0.05), fs:tip.fs, h:tip.h};
+  const top = lay.hdrY + Math.max(3, lay.hdrH*0.10);
+  return {top, fs:tip.fs, h:tip.h};
 }
 function hintUI(){
   const b=$("hint"); if(!b) return;
-  const CL=String(cfg.chatL||"10"), CR=String(cfg.chatR||"7");
-  if($("hL")) $("hL").textContent = CL;
-  if($("hR")) $("hR").textContent = CR;
+  const CL=String(cfg.chatL||"Messi"), CR=String(cfg.chatR||"Cr7");
+  const need=Math.max(1,Math.round(cfg.chatEvery||5));
+  const hy='💬 Գրիր չաթում <b>«'+CL+'»</b> կամ <b>«'+CR+'»</b><span class="s">ամեն '+need+' մեկնաբանություն = 1 հարված ⚽</span>';
+  const ru='💬 Пиши в чате <b>«'+CL+'»</b> или <b>«'+CR+'»</b><span class="s">каждые '+need+' комментариев = 1 удар ⚽</span>';
+  const en='💬 Type <b>«'+CL+'»</b> or <b>«'+CR+'»</b> in chat<span class="s">every '+need+' comments = 1 hit ⚽</span>';
+  try{ b.innerHTML = cfg.lang==="hy" ? hy : cfg.lang==="ru" ? ru : en; }catch(e){ try{ b.textContent = "💬 «"+CL+"» / «"+CR+"»"; }catch(e2){} }
   cfg.showHint = true;          // 💬 միշտ երևում է
   b.hidden = false;
   HINT_PX = 0;                  // էկրանի վերևում տեղ չի զբաղեցնում՝ լողում է խաղի վրա
@@ -1594,7 +1428,7 @@ for(const [t,id] of [[0,"l"],[1,"r"]]){
   $(id+"_clr").onclick=()=>{ SND[t]=null; try{ localStorage.removeItem("mvr_snd"+t); }catch(e){} $(id+"_snd").value=""; sndUI(); loadClips(); };
 }
 /* ---- music UI ---- */
-if($("chatL")) $("chatL").addEventListener("input",()=>{ const e=$("chatEx"); if(e) e.textContent=$("chatL").value||"10"; });
+if($("chatL")) $("chatL").addEventListener("input",()=>{ const e=$("chatEx"); if(e) e.textContent=$("chatL").value||"Messi"; });
 function musFilesUI(){
   const sel=$("musicTrack"); if(!sel) return;
   const cur=Number(cfg.musicPick);
@@ -1775,7 +1609,6 @@ cv.addEventListener("pointercancel",()=>tap=null);
 $("demo").onchange=e=>setDemo(e.target.checked);
 $("newRound").onclick=()=>newRound();
 $("resetSeries").onclick=()=>{ series=[0,0]; roundNo=0; newRound(); };
-for(const [id,t] of [["testFinalL",0],["testFinalR",1]]) (()=>{ const b=$(id); if(b) b.onclick=()=>{ audio(); loadClips(); togglePanel(false); newRound(); finalWin(t); }; })();
 $("resetCfg").onclick=()=>{ cfg=JSON.parse(JSON.stringify(DEFAULTS)); saveCfg(); rebuildRules(); fillForm(); };
 function testGift(t,big){ if(big){ superTap(t); return; } const rs=rules[t]; const nick=FAKE[(Math.random()*FAKE.length)|0]; score(t, big ? Math.max(cfg.superAt, rs.length&&rs[rs.length-1].pts||cfg.superAt) : 1, {user:nick,nick,gift:big?(rs[rs.length-1]||{}).label:(rs[0]||{}).label,combo:1}); }
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ audio(); testGift(+b.dataset.t, b.dataset.k==="super"); });
@@ -1786,7 +1619,6 @@ addEventListener("keydown",e=>{
   if(kk==="1") testGift(0,false); else if(kk==="2") testGift(1,false);
   else if(kk==="3") testGift(0,true); else if(kk==="4") testGift(1,true);
   else if(kk==="r") newRound(); else if(kk==="s") togglePanel();
-  else if(kk==="f") finalWin(0); else if(kk==="g") finalWin(1);
   else if(kk==="m"){ const b=$("mus"); if(b) b.onclick(); }
 });
 addEventListener("pointerdown",()=>{ audio(); loadClips(); },{once:true});
