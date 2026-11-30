@@ -915,7 +915,11 @@ function drawPlayer(t, x, gy, u, dir){
   // Ամբողջական իրական կերպարներ. վեկտորային մարմինը մնում է միայն մինչև պատկերների բեռնումը։
   const body=BODY_IMG[t], kickPic=KICK_IMG[t], scarePic=SCARE_IMG[t];
   const striking=K.sW>0.12 && kickPic && kickPic.complete && kickPic.naturalWidth;
-  const sprite=striking?kickPic:body;
+  // 😱 հարված ստացողը ամբողջությամբ փոխարինվում է վախեցած նկարով, որ հին ձեռքերը տակից չերևան
+  const scPh=1-Math.min(1, scare/Math.max(0.001, r.scaredT||1));
+  const scA=sstep(0.02,0.14,scPh)*(1-sstep(0.82,1,scPh));
+  const scaredUp=!striking && scarePic && scarePic.complete && scarePic.naturalWidth && scA>0.5;
+  const sprite=striking?kickPic:(scaredUp?scarePic:body);
   if(sprite && sprite.complete && sprite.naturalWidth){
     // վախեցած կադրին տալիս ենք նույն չափը, ինչ հանգիստ կերպարին, որ անցումը չցատկի
     const aspect=(!striking && body.complete && body.naturalWidth)?body.naturalHeight/body.naturalWidth:sprite.naturalHeight/sprite.naturalWidth;
@@ -927,12 +931,6 @@ function drawPlayer(t, x, gy, u, dir){
     g.shadowColor=t===0?"rgba(150,205,255,.38)":"rgba(255,140,120,.35)"; g.shadowBlur=14*k;
     if(striking){ g.save(); g.globalAlpha=0.26; g.drawImage(sprite,-bw/2-0.22*u,-bh*sq,bw,bh*sq); g.restore(); }
     g.drawImage(sprite,-bw/2,-bh*sq,bw,bh*sq);
-    // 😱 հարված ստանալու պահին նույն կերպարը հայտնվում է վախեցած դեմքով ( fade in → պահել → fade out )
-    if(!striking && scarePic && scarePic.complete && scarePic.naturalWidth){
-      const scPh=1-Math.min(1, scare/Math.max(0.001, r.scaredT||1));
-      const scA=sstep(0.02,0.14,scPh)*(1-sstep(0.82,1,scPh));
-      if(scA>0.02){ g.save(); g.globalAlpha=Math.min(1,scA); g.drawImage(scarePic,-bw/2,-bh*sq,bw,bh*sq); g.restore(); }
-    }
     g.restore();
     if(K.sW>0.2){ g.save(); g.lineCap="round";
       for(let i=0;i<3;i++){ g.strokeStyle=`rgba(255,255,255,${0.5*K.sW*(1-i*0.25)})`; g.lineWidth=(0.16-i*0.04)*u;
