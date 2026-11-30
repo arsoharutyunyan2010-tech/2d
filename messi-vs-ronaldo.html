@@ -1305,18 +1305,6 @@ function drawChatTally(l){
 
 function superRule(t){ return rules[t].filter(r=>(r.pts??0)>=cfg.superAt).sort((a,b)=>a.pts-b.pts)[0]; }
 function superTap(t){ const sr=superRule(t); score(t, sr?sr.pts:cfg.superAt, {gift:sr?sr.label:"", combo:1}); }
-// 🎁 սովորական նվերի արկղիկ (դեմոյի համար՝ առանց իսկական նվերի նկարի)
-function giftBoxIcon(cx, cy, s){
-  g.save(); g.translate(cx, cy);
-  const w=s*0.92, h=s*0.80, lw=Math.max(1, s*0.055);
-  const stroke=()=>{ g.strokeStyle="rgba(0,0,0,.45)"; g.lineWidth=lw; g.stroke(); };
-  rr(-w/2, -h*0.12, w, h*0.64, s*0.10); g.fillStyle="#f6b73c"; g.fill(); stroke();
-  rr(-w*0.56, -h*0.44, w*1.12, h*0.36, s*0.07); g.fillStyle="#ffd35c"; g.fill(); stroke();
-  g.fillStyle="#e04a44"; g.fillRect(-w*0.075, -h*0.44, w*0.15, h*0.96);
-  g.beginPath(); g.ellipse(-w*0.18, -h*0.50, s*0.17, s*0.10, -0.5, 0, Math.PI*2); g.fill();
-  g.beginPath(); g.ellipse(w*0.18, -h*0.50, s*0.17, s*0.10, 0.5, 0, Math.PI*2); g.fill();
-  g.restore();
-}
 function drawPops(l){
   for(const p of pops){
     const a=p.age, t=p.t, dx=DX();
@@ -1325,18 +1313,12 @@ function drawPops(l){
     const al = a<0.15 ? a/0.15 : a>1.7 ? Math.max(0,1-(a-1.7)/0.5) : 1;
     const sc = a<0.15 ? 0.6+a/0.15*0.4 : 1;
     g.save(); g.globalAlpha=al; g.translate(cx,yy); g.scale(sc,sc);
-    const gim = (!p.demo && p.gift) ? giftImg(p.gift) : null;
-    const emo = (!gim && p.gift) ? " "+emojiFor(p.gift) : "";
-    const label=`${p.nick?p.nick+"  ":""}+${fmt(p.pts)}${emo}`;
-    g.font=font(24*k); const tw=Math.min(190*k,g.measureText(label).width);
-    const hasAv=!!(p.nick||p.pic), hgt=40*k, isz=(gim||p.demo)?hgt*0.9:0;
-    const w=tw+(hasAv?64:30)*k+(isz?isz+hgt*0.2:0);
+    const label=`+${fmt(p.pts)}`;
+    g.font=font(24*k); const tw=Math.min(170*k,g.measureText(label).width);
+    const hgt=40*k;
+    const w=tw+44*k;
     rr(-w/2,-hgt/2,w,hgt,hgt/2); g.fillStyle=t===0?cfg.left.c1:cfg.right.c1; g.fill(); g.strokeStyle="#fff"; g.lineWidth=3*k; g.stroke();
-    if(hasAv) avatar(-w/2+hgt/2, 0, hgt/2-5*k, p.pic, p.nick||"?", "rgba(0,0,0,.35)");
-    const tx=-w/2+(hasAv?hgt+4*k:14*k), maxT=Math.max(20*k, w-(hasAv?hgt+4*k:14*k)-isz-hgt*0.24);
-    txt(label, tx, 2*k, 20*k, "#fff","left",OUT,4*k,maxT);
-    if(gim) g.drawImage(gim, w/2-isz-hgt*0.12, -isz/2, isz, isz);
-    else if(p.demo) giftBoxIcon(w/2-isz-hgt*0.12+isz/2, 0, isz*0.95);
+    txt(label, 0, 2*k, 21*k, "#fff","center",OUT,4*k, w-18*k);
     g.restore();
   }
 }
