@@ -101,10 +101,10 @@
   <div class="hint">Ժամանակ չկա․ ռաունդը վերջանում է միայն այն ժամանակ, երբ մի թիմը մյուսին հրում-դուրս է հանում դաշտից։</div>
   <div class="row"><div><label>Սուպեր հարված՝ սկսած (միավոր)</label><input type="number" id="superAt" min="1"></div><div><label>Էկրանի լեզու</label><select id="lang"><option value="en">English</option><option value="hy">Հայերեն</option><option value="ru">Русский</option></select></div></div>
   <div class="hint">Սովորական ռաունդից հետո խաղը միանգամից սկսում է նոր ռաունդ (առանց սպասելու)։</div>
-  <label class="chk"><input type="checkbox" id="chatVotes"> Չատի ձայներ (ամեն մի քանի մեկնաբանությանը՝ 1 հարված)</label>
+  <label class="chk"><input type="checkbox" id="chatVotes"> Չատի ձայներ (ամեն մի քանի մեկնաբանությանը՝ 1 SHOOT)</label>
   <div class="row"><div><label>Չատում՝ Մեսսիի բառը</label><input type="text" id="chatL"></div><div><label>Չատում՝ Ռոնալդոյի բառը</label><input type="text" id="chatR"></div></div>
-  <div class="row"><div><label>Քանի՞ մեկնաբանությանը = 1 հարված</label><input type="number" id="chatEvery" min="1" max="50"></div></div>
-  <div class="hint">Օրինակ՝ 5 → ամեն 5 հատ «<span id="chatEx">Messi</span>» բառը = 1 հարված Մեսսիին, ամեն 5 հատ «Cr7»-ը = 1 հարված Ռոնալդոյին։ Մեծատառ/փոքրատառ կապ չունի (MESSI, messi, Messi — նույնը)։</div>
+  <div class="row"><div><label>Քանի՞ մեկնաբանությանը = 1 SHOOT</label><input type="number" id="chatEvery" min="1" max="50"></div></div>
+  <div class="hint">Օրինակ՝ 5 → ամեն 5 հատ «<span id="chatEx">Messi</span>» բառը = 1 SHOOT Մեսսիին, ամեն 5 հատ «Cr7»-ը = 1 SHOOT Ռոնալդոյին։ Մեծատառ/փոքրատառ կապ չունի (MESSI, messi, Messi — նույնը)։</div>
   <div class="hint">💬 Հուշումը («Գրիր չաթում «Messi» կամ «Cr7»») միշտ երևում է խաղի վերևում՝ «● LIVE · ՌԱՈՒՆԴ n / 20» տողի անմիջապես վերևում, և ինքն է հարմարվում էկրանի չափին։ Անջատել հնարավոր չէ։</div>
   <button class="b" id="hintCopy" style="width:100%">📋 Պատճենել հուշումը (pin-ի համար)</button>
   <div class="hint" id="hintCopySt">Չատում ամրացրու (pin) այս տեքստը, որ նորեկները միանգամից տեսնեն՝ ինչ գրել։</div>
@@ -263,18 +263,19 @@ const font = (px, w="900") => `${w} ${Math.max(6,px)}px ${FONT}`;
 
 function groundY(l){ return l.bfY + l.bfH - Math.min(l.bfH*0.14, Math.max(46, W*0.16)); }
 var HINT_PX=0;   // 💬 վերևի հուշման բարձրությունը (px) — դնում է hintUI()
+let PILL_H=0, pillFix=0, PILL_W=0;   // 💬 պիլի իրական բարձրությունը (չափվում է hintUI-ում)
 function tipMetrics(){
-  // 💬 հուշման պիլը՝ երկտող (բառ + «ամեն N մեկնաբանություն = 1 հարված»)
-  const fs = Math.max(11, Math.min(18, W*0.040));
-  return {fs, h: fs*2.55 + 10};
+  const fs = Math.max(11, Math.min(16, W*0.042));
+  return {fs, h: PILL_H>4 ? PILL_H : (fs*2.9 + 10)};
 }
 function L(){
   // նույն չափը, ինչ ամենասկզբում, բայց ամբողջ բլոկը՝ էկրանի մեջտեղում
   const portrait = SH >= SW*1.05;
   const tip = tipMetrics();
-  const roundFs = Math.max(13, Math.min(26, W*0.055));
-  const hdrH = tip.h + roundFs*1.55 + 10*k;
-  const legH=Math.max(46, 84*k);
+  const roundFs = Math.max(10, Math.min(18, W*0.040));   // LIVE · ՌԱՈՒՆԴ տողը՝ ավելի փոքր
+  const roundBand = roundFs*1.5;
+  const hdrH = tip.h + roundBand + 6*k + 2;              // պիլ + տող, առանց համընկնելու
+  const legH=Math.max(38, 64*k);                         // նվերների քարտերը՝ կարճ (երկարությունը նույնն է)
   const chrome = hdrH + 8*k + legH + 10*k;
   const hintPad = cfg.showHint ? HINT_PX : 0;
   const bfH = portrait
@@ -282,7 +283,8 @@ function L(){
     : (H - chrome - 6*k);
   const total = chrome + bfH;
   const upShift = portrait ? Math.min(26, SH*0.028) : 0;
-  let oy = (portrait && cfg.fill) ? Math.max(8, SH*0.010) : Math.max(0, (SH - total)/2 - Math.min(44, SH*0.048) - upShift);
+  // 📱 հեռախոսում ամբողջ բլոկը՝ վերևում (փոքր վերևի լուսանցքով)
+  let oy = portrait ? Math.max(4, Math.round(SH*0.012)) : Math.max(0, (SH - total)/2 - Math.min(44, SH*0.048) - upShift);
   if(hintPad>0){
     if(portrait && cfg.fill) oy = hintPad + 6;
     else { const want=hintPad+6; if(oy<want && want+total<=SH-2) oy=want; }
@@ -290,7 +292,8 @@ function L(){
   const hdrY=oy;
   const legY=hdrY+hdrH+8*k;
   const bfY=legY+legH+10*k;
-  return {hdrY,hdrH,portrait,legY,legH,bfY,bfH,fansY:0,fansH:0};
+  const roundCY=hdrY+hdrH-roundBand*0.5;
+  return {hdrY,hdrH,portrait,legY,legH,bfY,bfH,fansY:0,fansH:0,roundFs,roundCY};
 }
 
 /* ============ AUDIO ============ */
@@ -461,7 +464,7 @@ function duckMusic(hold){
 }
 
 /* ============ GAME STATE ============ */
-function mkRun(){ return {score:0, fans:new Map(), kt:-1, kp:0, kq:0, hitDone:true, hx:0, hv:0, win:0, lose:0, fly:0, combo:{n:0,t:0}}; }
+function mkRun(){ return {score:0, fans:new Map(), kt:-1, kp:0, kq:0, hitDone:true, hx:0, hv:0, win:0, lose:0, fly:0, scared:0, combo:{n:0,t:0}}; }
 let R=[mkRun(),mkRun()];
 let phase="play", endT=0, winner=-1, series=[0,0], roundNo=1, pending=[], waitT=0;
 let pos=0, btnP=[0,0], koT=-1, ball={y:0,v:0,rot:0,spin:2,rest:0}, tsec=0, shake=0, flash=0, banner=null, lastTick=-1;
@@ -525,6 +528,7 @@ function startKick(t,power){
 }
 function impact(t,power){
   const G=geom(), o=R[1-t];
+  o.scared = power?1.25:0.85;      // 😨 հարված ստացողը՝ վախեցած/պարտվողի տեսքով
   o.hv += power?14:7;
   const cy=G.gy-(1.55+1.75*power)*G.u;
   fx.push({x:G.dx,y:cy,age:0,life:power?0.55:0.35,s:power?1.6:1});
@@ -798,7 +802,7 @@ setInterval(()=>{ const now=performance.now(); for(const [kk,v] of streaks) if(n
 window.mvrHandle = handle; // for testing
 window.mvrDbg = {   // թեստերի համար (չի ազդում խաղի վրա)
   get phase(){return phase}, get winner(){return winner}, get series(){return series.slice()},
-  get scores(){return [R[0].score,R[1].score]},
+  get scores(){return [R[0].score,R[1].score]}, get scared(){return [R[0].scared||0,R[1].scared||0]},
   get roundNo(){return roundNo}, get cfg(){return cfg}, get tracks(){return MP3NAMES.slice()},
   get L(){return L()}, newRound:()=>newRound(),
   get trackNames(){return MP3NAMES.slice()},
@@ -896,7 +900,8 @@ function drawPlayer(t, x, gy, u, dir){
   P=blend(P,poseWin(tsec),r.win); P=blend(P,poseLose(),r.lose);
   let jump=K.jump; if(r.win>0) jump+=-Math.abs(Math.sin(tsec*6))*0.9*r.win;
   const recoil=-hw*0.7;
-  const mood = r.win>0.5?"happy": r.lose>0.5?"sad": hw>0.35?"shock": (K.wW+K.sW)>0.3?"fierce":"focus";
+  const scare = Math.max(0, Math.min(1, r.scared||0));
+  const mood = scare>0.05?"shock": r.win>0.5?"happy": r.lose>0.5?"sad": hw>0.35?"shock": (K.wW+K.sW)>0.3?"fierce":"focus";
   const jersey=tm.c1, shorts=tm.c2, socks=tm.stripes?"#ffffff":tm.c1, accent=tm.stripes?tm.c1:"#ffd54a";
   g.save(); g.translate(x,gy);
   // soft shadow
@@ -904,6 +909,7 @@ function drawPlayer(t, x, gy, u, dir){
   const sg=g.createRadialGradient(0,0,0,0,0,3.2*u); sg.addColorStop(0,"rgba(0,0,0,.38)"); sg.addColorStop(1,"rgba(0,0,0,0)");
   g.save(); g.translate(dir*(recoil*u),0); g.scale(1/shs,0.16/shs); g.fillStyle=sg; g.beginPath(); g.arc(0,0,3.2*u,0,Math.PI*2); g.fill(); g.restore();
   g.scale(dir,1); g.translate(recoil*u, jump*u);
+  if(scare>0.02){ g.translate(Math.sin(tsec*38)*0.10*scare*u, 0.10*scare*u); g.scale(1-0.05*scare,1-0.07*scare); }   // 😨 դող + կքանստած
   // Ամբողջական իրական կերպարներ. վեկտորային մարմինը մնում է միայն մինչև պատկերների բեռնումը։
   const body=BODY_IMG[t], kickPic=KICK_IMG[t];
   const striking=K.sW>0.12 && kickPic && kickPic.complete && kickPic.naturalWidth;
@@ -924,6 +930,7 @@ function drawPlayer(t, x, gy, u, dir){
         g.beginPath(); g.moveTo((1.4+i*0.25)*u,(-3.0+i*0.18)*u); g.lineTo((3.2+i*0.45)*u,(-3.0+i*0.18)*u); g.stroke(); }
       g.restore(); }
     g.restore();
+    drawScare(x, gy, u, scare);
     return;
   }
   const [kb,fb]=ik(P.hip,P.bf,2.0,2.0,1), [kf,ff]=ik(P.hip,P.ff,2.0,2.0,1);
@@ -957,6 +964,21 @@ function drawPlayer(t, x, gy, u, dir){
   path([cuff,c2],u); g.lineWidth=0.78*u; g.strokeStyle=shade(jersey,0.82); g.stroke(); g.lineCap="round";
   circle(hn.x*u,hn.y*u,0.37*u,SK.base,OUT,0.12*u); circle((hn.x-0.1)*u,(hn.y-0.1)*u,0.12*u,"rgba(255,255,255,.35)");
   g.restore();
+  drawScare(x, gy, u, scare);
+}
+// 😨 Վախեցած/պարտվողի տեսք՝ հարված ստացած խաղացողի գլխավերևում (քրտինք + դող)
+function drawScare(x, gy, u, scare){
+  if(!(scare>0.02)) return;
+  const a=Math.min(1, scare*1.6), bob=Math.sin(tsec*15)*0.13*u;
+  g.save(); g.textAlign="center"; g.textBaseline="middle";
+  g.globalAlpha=a; g.font=font(1.9*u);
+  try{ g.fillText("😨", x, gy-8.55*u+bob); }catch(e){}
+  for(let i=0;i<3;i++){
+    const ph=(tsec*1.5+i*0.37)%1, dx=(i-1)*0.60*u, dy=-7.55*u-ph*1.25*u;
+    g.globalAlpha=a*(1-ph); g.fillStyle="#8fd6ff";
+    g.beginPath(); g.ellipse(x+dx+i*0.02*u, gy+dy, 0.10*u, 0.17*u, 0, 0, Math.PI*2); g.fill();
+  }
+  g.globalAlpha=1; g.restore();
 }
 function drawTorso(P,tm,jersey,u,dir){
   const ax=V(P.sh.x-P.hip.x,P.sh.y-P.hip.y), len=Math.hypot(ax.x,ax.y)||1; const A=V(ax.x/len,ax.y/len); const n=V(-A.y,A.x); // n points to the front (+x when upright)
@@ -1109,7 +1131,7 @@ function update(dt){
       if(!r.hitDone && p>=KHIT){ r.hitDone=true; if(phase==="play") impact(t,r.kp); }
       if(p>=1){ r.kt=-1; if(r.kq>0 && phase==="play"){ r.kq--; r.kt=0; r.kp=0; r.hitDone=false; } } }
     if(!(phase!=="play" && winner>=0 && t!==winner)){ const st=Math.min(dt,1/30); const acc=-70*r.hx-10*r.hv; r.hv+=acc*st; r.hx+=r.hv*st; if(Math.abs(r.hx)<1e-4&&Math.abs(r.hv)<1e-3){r.hx=0;r.hv=0;} }
-    r.combo.t=Math.max(0,r.combo.t-dt); }
+    r.combo.t=Math.max(0,r.combo.t-dt); r.scared=Math.max(0,(r.scared||0)-dt); }
   // ball physics
   ball.v+=2600*k*dt; ball.y+=ball.v*dt;
   { const capY=5.1*geom().u; if(ball.y<-capY){ ball.y=-capY; if(ball.v<0) ball.v=0; } }
@@ -1229,7 +1251,7 @@ function drawHeader(l){
   const ko=Math.max(1,cfg.ko), diff=R[0].score-R[1].score;
   const line=S().round+" "+roundNo+" · "+Math.min(ko,Math.round(Math.abs(diff)))+" / "+ko;
   // ● LIVE + ռաունդի տողը՝ մեկ տողով, նվերների նկարների անմիջապես վերևում
-  const fs=Math.max(12, Math.min(h*0.30, W*0.056)), cy=y+h-fs*0.85-3*k;
+  const fs=l.roundFs, cy=l.roundCY;
   g.font=font(fs);
   const lw=fs*2.35, lh=fs*1.16;
   const tw=Math.min(W*0.60, g.measureText(line).width);
@@ -1393,34 +1415,37 @@ function sndUI(){ for(const [t,id] of [[0,"l"],[1,"r"]]) $(id+"_sndst").textCont
 function pinText(){
   const L=String(cfg.chatL||"Messi"), R=String(cfg.chatR||"Cr7"), need=Math.max(1,Math.round(cfg.chatEvery||5));
   const ln=String(cfg.left.name||"MESSI").toUpperCase(), rn=String(cfg.right.name||"RONALDO").toUpperCase();
-  if(cfg.lang==="hy") return "Գրիր չատում «"+L+"»՝ "+ln+"-ի, «"+R+"»՝ "+rn+"-ի համար։ Ամեն "+need+" մեկնաբանությունը = 1 հարված ⚽";
-  if(cfg.lang==="ru") return "Пиши в чат «"+L+"» — за "+ln+", «"+R+"» — за "+rn+". Каждые "+need+" комментария = 1 удар ⚽";
-  return "Type «"+L+"» for "+ln+" or «"+R+"» for "+rn+" in the chat. "+need+" comments = 1 hit ⚽";
+  if(cfg.lang==="hy") return "Գրիր չատում «"+L+"»՝ "+ln+"-ի, «"+R+"»՝ "+rn+"-ի համար։ Ամեն "+need+" մեկնաբանությունը = 1 SHOOT ⚽";
+  if(cfg.lang==="ru") return "Пиши в чат «"+L+"» — за "+ln+", «"+R+"» — за "+rn+". Каждые "+need+" комментария = 1 SHOOT ⚽";
+  return "Type «"+L+"» for "+ln+" or «"+R+"» for "+rn+" in the chat. "+need+" comments = 1 SHOOT ⚽";
 }
 let HINT_M=null;   // չափելու համար
 function hintGeo(){
-  // 💬 պիլը՝ խաղի վերևում, «● LIVE · ՌԱՈՒՆԴ n / 20» տողի անմիջապես վերևում
+  // 💬 պիլը՝ խաղի ամենավերևում, «● LIVE · ՌԱՈՒՆԴ n / 20» տողից վերև (առանց համընկնելու)
   let lay=null; try{ lay=L(); }catch(e){}
   const tip=tipMetrics();
   if(!lay) return {top:Math.max(4, SH*0.05), fs:tip.fs, h:tip.h};
-  const top = lay.hdrY + Math.max(3, lay.hdrH*0.10);
+  const top = lay.hdrY + 2;
   return {top, fs:tip.fs, h:tip.h};
 }
 function hintUI(){
   const b=$("hint"); if(!b) return;
   const CL=String(cfg.chatL||"Messi"), CR=String(cfg.chatR||"Cr7");
   const need=Math.max(1,Math.round(cfg.chatEvery||5));
-  const hy='💬 Գրիր չաթում <b>«'+CL+'»</b> կամ <b>«'+CR+'»</b><span class="s">ամեն '+need+' մեկնաբանություն = 1 հարված ⚽</span>';
-  const ru='💬 Пиши в чате <b>«'+CL+'»</b> или <b>«'+CR+'»</b><span class="s">каждые '+need+' комментариев = 1 удар ⚽</span>';
-  const en='💬 Type <b>«'+CL+'»</b> or <b>«'+CR+'»</b> in chat<span class="s">every '+need+' comments = 1 hit ⚽</span>';
+  const hy='💬 Գրիր չաթում <b>«'+CL+'»</b> կամ <b>«'+CR+'»</b><span class="s">ամեն '+need+' մեկնաբանություն = 1 SHOOT ⚽</span>';
+  const ru='💬 Пиши в чате <b>«'+CL+'»</b> или <b>«'+CR+'»</b><span class="s">каждые '+need+' комментариев = 1 SHOOT ⚽</span>';
+  const en='💬 Type <b>«'+CL+'»</b> or <b>«'+CR+'»</b> in chat<span class="s">every '+need+' comments = 1 SHOOT ⚽</span>';
   try{ b.innerHTML = cfg.lang==="hy" ? hy : cfg.lang==="ru" ? ru : en; }catch(e){ try{ b.textContent = "💬 «"+CL+"» / «"+CR+"»"; }catch(e2){} }
   cfg.showHint = true;          // 💬 միշտ երևում է
   b.hidden = false;
   HINT_PX = 0;                  // էկրանի վերևում տեղ չի զբաղեցնում՝ լողում է խաղի վրա
-  try{
-    const geo = hintGeo();
-    if(b.style){ b.style.top = Math.round(geo.top) + "px"; b.style.fontSize = geo.fs + "px"; }
-  }catch(e){}
+  if(W!==PILL_W){ PILL_W=W; pillFix=0; }        // 🇦 պտտելիս/չափը փոխելիս նորից չափենք
+  let geo = {fs:13}; try{ geo = hintGeo(); }catch(e){}
+  try{ if(b.style) b.style.fontSize = geo.fs + "px"; }catch(e){}
+  // 📏 չափում ենք պիլի իրական բարձրությունը (քանի տող ստացվեց) ու վերաչափում լայտաութը
+  let hh=0; try{ hh = Math.round(b.offsetHeight || 0); }catch(e){}
+  if(hh>4 && Math.abs(hh-PILL_H)>1 && pillFix<4){ PILL_H=hh; pillFix++; hintUI(); return; }
+  try{ if(b.style) b.style.top = Math.round(hintGeo().top) + "px"; }catch(e){}
 }
 for(const [t,id] of [[0,"l"],[1,"r"]]){
   const tb=$(id+"_tst"); if(tb) tb.onclick=()=>{ audio(); loadClips(); setTimeout(()=>playClip(t),120); };
