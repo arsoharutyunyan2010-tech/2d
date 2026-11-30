@@ -101,11 +101,11 @@
   <div class="hint">Ժամանակ չկա․ ռաունդը վերջանում է միայն այն ժամանակ, երբ մի թիմը մյուսին հրում-դուրս է հանում դաշտից։</div>
   <div class="row"><div><label>Սուպեր հարված՝ սկսած (միավոր)</label><input type="number" id="superAt" min="1"></div><div><label>Էկրանի լեզու</label><select id="lang"><option value="en">English</option><option value="hy">Հայերեն</option><option value="ru">Русский</option></select></div></div>
   <div class="hint">Սովորական ռաունդից հետո խաղը միանգամից սկսում է նոր ռաունդ (առանց սպասելու)։</div>
-  <label class="chk"><input type="checkbox" id="chatVotes"> Չատի ձայներ (ամեն մի քանի մեկնաբանությանը՝ 1 SHOOT)</label>
+  <label class="chk"><input type="checkbox" id="chatVotes"> Չաթի ձայներ (միայն «M» / «R»)</label>
   <div class="row"><div><label>Չատում՝ Մեսսիի բառը</label><input type="text" id="chatL"></div><div><label>Չատում՝ Ռոնալդոյի բառը</label><input type="text" id="chatR"></div></div>
   <div class="row"><div><label>Քանի՞ մեկնաբանությանը = 1 SHOOT</label><input type="number" id="chatEvery" min="1" max="50"></div></div>
-  <div class="hint">Օրինակ՝ 5 → ամեն 5 հատ «<span id="chatEx">Messi</span>» բառը = 1 SHOOT Մեսսիին, ամեն 5 հատ «Cr7»-ը = 1 SHOOT Ռոնալդոյին։ Մեծատառ/փոքրատառ կապ չունի (MESSI, messi, Messi — նույնը)։</div>
-  <div class="hint">💬 Հուշումը («Գրիր չաթում «Messi» կամ «Cr7»») միշտ երևում է խաղի վերևում՝ «● LIVE · ՌԱՈՒՆԴ n / 20» տողի անմիջապես վերևում, և ինքն է հարմարվում էկրանի չափին։ Անջատել հնարավոր չէ։</div>
+  <div class="hint">Օրինակ՝ 2 → ամեն 2 հատ «<span id="chatEx">M</span>» = 1 SHOOT Մեսսիին, ամեն 2 հատ «R» = 1 SHOOT Ռոնալդոյին։ Միայն M կամ R. ուրիշ բառեր/նշաններ չեն հաշվվում։ Մեծատառ/փոքրատառ կապ չունի։</div>
+  <div class="hint">💬 Հուշումը (TYPE "M" or "R") միշտ երևում է խաղի վերևում և ինքն է հարմարվում էկրանի չափին։ Անջատել հնարավոր չէ։</div>
   <button class="b" id="hintCopy" style="width:100%">📋 Պատճենել հուշումը (pin-ի համար)</button>
   <div class="hint" id="hintCopySt">Չատում ամրացրու (pin) այս տեքստը, որ նորեկները միանգամից տեսնեն՝ ինչ գրել։</div>
 
@@ -164,7 +164,7 @@ const DEFAULTS = {
   left:  { name:"MESSI",   num:"10", c1:"#75AADB", c2:"#1d2b53", stripes:true,  gifts:"TikTok = 5\nBFF Necklace / Friendship Necklace = 15" },
   right: { name:"RONALDO", num:"7",  c1:"#D0202E", c2:"#0b6b3a", stripes:false, gifts:"Rose = 5\nRosa = 15" },
   ko:20, superAt:10, lang:"en", autoRestart:true, endPause:0.35,
-  chatVotes:true, chatL:"Messi", chatR:"Cr7", chatEvery:1, chatCooldown:0, showHint:true, hintPos:38,
+  chatVotes:true, chatL:"M", chatR:"R", chatEvery:2, chatCooldown:0, showHint:true, hintPos:38,
   fill:false, sound:true, volume:0.6, musicOn:true, musicTrack:0, musicPick:-1, musicVol:0.45, leftVol:1, rightVol:1, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY
 };
 const KEY = "mvr_cfg_v3";
@@ -172,10 +172,10 @@ let cfg = JSON.parse(JSON.stringify(DEFAULTS));
 let legacyCfg = false;
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s){ legacyCfg = (s.chatEvery==null); cfg = deepMerge(cfg, s); } } catch(e) {}
 // 💬 Նոր չատ-կանոնը՝ ամեն 5 մեկնաբանությունը = 1 հարված (հին պահված կարգավորումները թարմացվում են մեկ անգամ)
-if(legacyCfg){ cfg.chatVotes = true; cfg.chatEvery = 1; cfg.chatCooldown = 0; }
-// 💬 Չատում գրում են բառեր՝ Messi / Cr7 (հին թվային «10» / «7»-ը ինքնաբերաբար փոխարինվում է)
-if(!cfg.chatL || /^\d+$/.test(String(cfg.chatL).trim())) cfg.chatL = "Messi";
-if(!cfg.chatR || /^\d+$/.test(String(cfg.chatR).trim())) cfg.chatR = "Cr7";
+if(legacyCfg){ cfg.chatVotes = true; cfg.chatEvery = 2; cfg.chatCooldown = 0; }
+// 💬 Չաթում գրում են միայն M կամ R (հին «Messi» / «Cr7» / «10» / «7» արժեքները փոխարինվում են)
+if(!cfg.chatL || /^\d+$/.test(String(cfg.chatL).trim())) cfg.chatL = "M";
+if(!cfg.chatR || /^\d+$/.test(String(cfg.chatR).trim())) cfg.chatR = "R";
 // Հաղթանակից հետո նոր ռաունդը միշտ սկսվում է անմիջապես՝ անկախ հին պահված կարգավորումներից։
 cfg.autoRestart = true;
 cfg.endPause = 0.35;
@@ -184,8 +184,9 @@ cfg.left.gifts = DEFAULTS.left.gifts;
 cfg.right.gifts = DEFAULTS.right.gifts;
 cfg.superAt = 10;      // սուպեր հարվածը՝ 10+ միավոր (սովորական նվերը՝ 5, սուպեր նվերը՝ 15)
 cfg.ko = 20;
-// 💬 նոր կանոնը. 1 մեկնաբանություն = 1 SHOOT (հին պահված 5-ը փոխարինում ենք մեկ անգամ)
-try{ if(localStorage.getItem("mvr_units_v2")!=="1"){ cfg.chatEvery = 1; localStorage.setItem("mvr_units_v2","1"); } }catch(e){ cfg.chatEvery = 1; }
+// 💬 կանոնը միշտ՝ չաթում միայն «M» կամ «R», ամեն 2 մեկնաբանությունը = 1 SHOOT
+cfg.chatL = "M"; cfg.chatR = "R"; cfg.chatEvery = 2;
+try{ localStorage.setItem("mvr_units_v2","1"); }catch(e){}
 // 💬 Չատի հուշումը (Messi / Cr7) միշտ ցուցադրվում է՝ հին պահված կարգավորումները չեն կարող անջատել այն։
 cfg.showHint = true;
 // Առաջին բացման ժամանակ (կամ հին պահված դատարկ արժեքների դեպքում) լրացնում ենք քո հաշիվը և դնում ամպային ռեժիմ։
@@ -782,10 +783,11 @@ function handle(type, d){
     }
   } else if(type==="chat" && cfg.chatVotes){
     const u=userOf(d);
-    // 💬 «Messi» / «Cr7» — մեծատառ/փոքրատառ կապ չունի, կետադրությունը՝ անտեսվում
-    const c=String(d.comment||"").trim().toLowerCase().replace(/[.,!?¡¿]+$/,"").trim();
-    const wL=String(cfg.chatL||"Messi").trim().toLowerCase(), wR=String(cfg.chatR||"Cr7").trim().toLowerCase();
-    const t = c===wL ? 0 : c===wR ? 1 : -1;
+    // 💬 «M» / «R» — միայն այս տառերը; մնացած ամեն ինչ (բառեր, նշաններ, էմոջի) անտեսվում է
+    const norm=x=>String(x||"").toLowerCase().replace(/[^a-z\u0561-\u0587\u0400-\u04ff]/g,"");
+    const c=norm(d.comment);
+    const wL=norm(cfg.chatL||"M"), wR=norm(cfg.chatR||"R");
+    const t = (c && c===wL) ? 0 : (c && c===wR) ? 1 : -1;
     if(t<0) return;
     const now=performance.now(), last=chatCd.get(u.user)||0;
     if(cfg.chatCooldown>0 && now-last < cfg.chatCooldown*1000) return;
@@ -823,14 +825,14 @@ window.mvrClips = ()=>clipBuf.map(c=>c?+c.buf.duration.toFixed(2):null);
 
 /* ============ DEMO ============ */
 const FAKE=["leo_fan","cr7forever","aram.ftbl","goat_10","siuuu777","anna_k","davit.am","football_life","mariam22","narek_10"];
-let demoOn=false, demoTimer=null;
+let demoOn=false, demoTimer=null, demoSide=0;
 function demoStep(){
   if(!demoOn) return;
-  const t=Math.random()<0.5?0:1;
+  const t=demoSide; demoSide=1-demoSide;   // հերթով՝ մեկը այս կողմից, մեկը այն կողմից
   // 🎬 դեմո՝ միայն 1 միավոր, առանց SUPER KICK-ի, անուն + սովորական նվերի արկղիկ
   const nick=FAKE[(Math.random()*FAKE.length)|0];
   score(t, 1, {user:nick, nick, gift:"", demo:true, combo:1});
-  demoTimer=setTimeout(demoStep, (250+Math.random()*900)*3);   // 3 անգամ դանդաղ
+  demoTimer=setTimeout(demoStep, 2100+Math.random()*2600);     // հանգիստ ռիթմ՝ 2.1–4.7 վ
 }
 function setDemo(v){ demoOn=v; clearTimeout(demoTimer); if(v) demoStep(); }
 
@@ -1241,18 +1243,7 @@ function drawBall(x,y,r){
 function starBurst(x,y,r,col){ g.beginPath(); for(let i=0;i<24;i++){ const a=i*Math.PI/12, rr2=i%2?r*0.7:r; g.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2);} g.closePath(); g.fillStyle=col; g.fill(); g.strokeStyle="#fff"; g.lineWidth=3*k; g.stroke(); }
 function drawHeader(l){
   const y=l.hdrY, h=l.hdrH, pad=W*0.014;
-  const ko=Math.max(1,cfg.ko), diff=R[0].score-R[1].score;
-  const line=S().round+" "+roundNo+" · "+Math.min(ko,Math.round(Math.abs(diff)))+" / "+ko;
-  // ● LIVE + ռաունդի տողը՝ մեկ տողով, նվերների նկարների անմիջապես վերևում
-  const fs=l.roundFs, cy=l.roundCY;
-  g.font=font(fs);
-  const lw=fs*2.35, lh=fs*1.16;
-  const tw=Math.min(W*0.60, g.measureText(line).width);
-  const total=lw+fs*0.55+tw, x0=(W-total)/2;
-  rr(x0,cy-lh/2,lw,lh,lh*0.34); g.fillStyle="#ff2d55"; g.fill();
-  g.fillStyle="#fff"; g.beginPath(); g.arc(x0+lh*0.52,cy,lh*0.13,0,Math.PI*2); g.fill();
-  txt("LIVE", x0+lh*0.80, cy, lh*0.50, "#fff", "left", null, 0, lw-lh*0.95);
-  txt(line, x0+lw+fs*0.55, cy, fs, "#ffd54a", "left", OUT, Math.max(3,4.5*k), W-x0-lw-fs*0.55-pad);
+  // «LIVE · ROUND n / 20» տողը հանված է. ինչ գրել չաթում՝ ցույց է տալիս 💬 պիլը (TYPE "M" or "R")
   drawChatTally(l);
   // նվերների պատկերները՝ տողի տակ
   const sy=l.legY, sh=l.legH, gap=W*0.008;
@@ -1271,35 +1262,41 @@ function drawHeader(l){
       if(gim){ g.drawImage(gim, ix, cy0+(sh-isz)/2, isz, isz); }
       else { g.font=font(sh*0.62); g.textAlign="left"; g.textBaseline="middle"; g.fillStyle="#fff"; g.fillText(emojiFor(r.label), ix, cy0+sh*0.53); }
       const tx0=ix+isz+sh*0.05, tw2=Math.max(10, cw-(tx0-cx0)-sh*0.08), tcx=tx0+tw2/2;
+      const TN = t===0 ? "M" : "R";   // TEAM M / SUPER M · TEAM R / SUPER R
       if(sup){
-        txt("SUPER", tcx, cy0+sh*0.33, sh*0.29, "#ffe14a","center",OUT,3*k, tw2);
-        txt("KICK",  tcx, cy0+sh*0.67, sh*0.29, "#ffe14a","center",OUT,3*k, tw2);
+        txt("SUPER", tcx, cy0+sh*0.32, sh*0.27, "#ffe14a","center",OUT,3*k, tw2);
+        txt(TN,      tcx, cy0+sh*0.68, sh*0.34, "#ffe14a","center",OUT,3*k, tw2);
       } else {
-        txt("+"+(r.pts!=null?fmt(r.pts):"1"), tcx, cy0+sh*0.53, sh*0.46, "#fff","center",OUT,3*k, tw2);
+        txt("TEAM",  tcx, cy0+sh*0.32, sh*0.27, "#fff","center",OUT,3*k, tw2);
+        txt(TN,      tcx, cy0+sh*0.68, sh*0.34, "#fff","center",OUT,3*k, tw2);
       }
       ci++;
     }
   }
 }
 
-// 💬 Չատի բառերը (💬Messi / 💬Cr7) + 🏆 հաղթանակների հաշվիչները՝ դաշտի վերևի անկյուններում
+// 🏆 հաղթանակները + թիմի անունը՝ դաշտի վերևի անկյուններում (ինչպես TikTok-ի օվերլեյում)
 function drawChatTally(l){
   const fs=Math.max(11, Math.min(17, W*0.037));
-  const y=l.bfY+Math.max(4,6*k), hh=fs*1.9;
+  const y=l.bfY+Math.max(4,6*k), hh=fs*1.9, rad=hh/2, gap=Math.max(2,2.5*k);
   g.save(); g.font=font(fs); g.textBaseline="middle";
-  const chip=(x,text,col,fromRight)=>{
-    const w=g.measureText(text).width+fs*1.6, x0=fromRight?x-w:x;
-    rr(x0,y,w,hh,hh/2); g.fillStyle="rgba(0,0,0,.5)"; g.fill();
-    g.strokeStyle=col; g.lineWidth=Math.max(1.5,2*k); g.stroke();
-    g.fillStyle="#fff"; g.textAlign="center"; g.fillText(text,x0+w/2,y+hh/2);
+  const plate=(x,text,fill,stroke)=>{
+    g.font=font(fs);
+    const w=g.measureText(text).width+fs*1.15;
+    rr(x,y,w,hh,rad); g.fillStyle=fill; g.fill();
+    if(stroke){ g.strokeStyle=stroke; g.lineWidth=Math.max(1.5,2.2*k); g.stroke(); }
+    g.fillStyle="#fff"; g.textAlign="center"; g.fillText(text,x+w/2,y+hh/2);
     return w;
   };
+  // ձախ՝ [🏆 0] [TEAM M]
   let x=W*0.022;
-  x+=chip(x,"🏆 "+fmt(series[0]),"#ffd54a",false)+fs*0.32;
-  if(cfg.chatVotes) chip(x,"💬"+String(cfg.chatL||"Messi"),cfg.left.c1,false);
-  x=W*0.978;
-  x-=chip(x,"🏆 "+fmt(series[1]),"#ffd54a",true)+fs*0.32;
-  if(cfg.chatVotes) chip(x,"💬"+String(cfg.chatR||"Cr7"),cfg.right.c1,true);
+  x+=plate(x,"🏆 "+fmt(series[0]),"rgba(0,0,0,.55)",cfg.left.c1)+gap;
+  plate(x,"TEAM M",cfg.left.c1,"#fff");
+  // աջ՝ [TEAM R] [🏆 0]
+  g.font=font(fs);
+  const wn=g.measureText("TEAM R").width+fs*1.15, wc=g.measureText("🏆 "+fmt(series[1])).width+fs*1.15;
+  plate(W*0.978-wc,"🏆 "+fmt(series[1]),"rgba(0,0,0,.55)",cfg.right.c1);
+  plate(W*0.978-wc-gap-wn,"TEAM R",cfg.right.c1,"#fff");
   g.restore();
 }
 
@@ -1357,16 +1354,16 @@ function updStatus(){ const m={on:"🟢 միացված է, նվերները գա
   $("boxTik").style.display=(cfg.mode==="tikfinity"||cfg.mode==="generic")?"":"none"; $("boxCloud").style.display=cfg.mode==="cloud"?"":"none";
   const badge=$("wsbadge");
   if(badge){
-    const map={
-      on:["ok","Նվերները գալիս են"],
-      wait:["wait","Սպասում եմ լայվի տվյալին…"],
-      connecting:["wait","Միանում եմ…"],
-      reject:["","Կապը մերժվեց"+(wsCode?" · կոդ "+wsCode:"")+" — սեղմիր"],
-      off:["","Կապը կտրվեց — նորից միանում եմ…"],
-      error:["","Սխալ հասցե — սեղմիր"],
-      nouser:["idle","Լրացրու username և API բանալի"],
-      manual:["idle","📱 Ձեռքով ռեժիմ"],
-      paused:["idle","⏸ Կապը դադարեցված է"]
+    const map={   // գրություն չկա՝ միայն գույնը (կանաչ/դեղին/կարմիր), իսկ պաուզան՝ ⏹
+      on:["ok",""],
+      wait:["wait",""],
+      connecting:["wait",""],
+      reject:["",""],
+      off:["",""],
+      error:["",""],
+      nouser:["idle",""],
+      manual:["idle",""],
+      paused:["idle","⏹"]
     };
     const v=map[wsState]||["idle","—"];
     badge.className=v[0];
@@ -1401,12 +1398,12 @@ document.addEventListener("visibilitychange",()=>{
 function sndUI(){ for(const [t,id] of [[0,"l"],[1,"r"]]) $(id+"_sndst").textContent = SND[t] ? "✅ քո ֆայլն է միացված" : "Հիմա՝ սկզբնական ձայնը (Ankara Messi / Siuuu)"; }
 /* ---- 💬 չատի հուշում՝ ինչ գրել (Messi / Cr7) + տեքստ pin-ի համար ---- */
 function pinText(){
-  const L=String(cfg.chatL||"Messi"), R=String(cfg.chatR||"Cr7"), need=Math.max(1,Math.round(cfg.chatEvery||5));
+  const L=String(cfg.chatL||"M"), R=String(cfg.chatR||"R"), need=Math.max(1,Math.round(cfg.chatEvery||2));
   const ln=String(cfg.left.name||"MESSI").toUpperCase(), rn=String(cfg.right.name||"RONALDO").toUpperCase();
   const one=need<=1;
   if(cfg.lang==="hy") return "Գրիր չատում «"+L+"»՝ "+ln+"-ի, «"+R+"»՝ "+rn+"-ի համար։ "+(one?"Ամեն մեկնաբանություն = 1 SHOOT ⚽":"Ամեն "+need+" մեկնաբանությունը = 1 SHOOT ⚽");
   if(cfg.lang==="ru") return "Пиши в чат «"+L+"» — за "+ln+", «"+R+"» — за "+rn+". "+(one?"Каждый комментарий = 1 SHOOT ⚽":"Каждые "+need+" комментария = 1 SHOOT ⚽");
-  return "Type «"+L+"» for "+ln+" or «"+R+"» for "+rn+" in the chat. "+(one?"every comment = 1 SHOOT ⚽":need+" comments = 1 SHOOT ⚽");
+  return "TYPE \""+L+"\" for "+ln+" or \""+R+"\" for "+rn+" in the chat ⚽ "+(one?"1 comment = 1 SHOOT":need+" comments = 1 SHOOT");
 }
 let HINT_M=null;   // չափելու համար
 function hintGeo(){
@@ -1419,12 +1416,12 @@ function hintGeo(){
 }
 function hintUI(){
   const b=$("hint"); if(!b) return;
-  const CL=String(cfg.chatL||"Messi"), CR=String(cfg.chatR||"Cr7");
+  const CL=String(cfg.chatL||"M"), CR=String(cfg.chatR||"R");
   const need=Math.max(1,Math.round(cfg.chatEvery||5));
   const one=need<=1;
-  const hy='💬 Գրիր չաթում <b>«'+CL+'»</b> կամ <b>«'+CR+'»</b><span class="s">'+(one?'ամեն մեկնաբանություն = 1 SHOOT ⚽':'ամեն '+need+' մեկնաբանություն = 1 SHOOT ⚽')+'</span>';
-  const ru='💬 Пиши в чате <b>«'+CL+'»</b> или <b>«'+CR+'»</b><span class="s">'+(one?'каждый комментарий = 1 SHOOT ⚽':'каждые '+need+' комментариев = 1 SHOOT ⚽')+'</span>';
-  const en='💬 Type <b>«'+CL+'»</b> or <b>«'+CR+'»</b> in chat<span class="s">'+(one?'every comment = 1 SHOOT ⚽':'every '+need+' comments = 1 SHOOT ⚽')+'</span>';
+  const hy='ԳՐԻՐ <b>«'+CL+'»</b> ԿԱՄ <b>«'+CR+'»</b><span class="s">'+(one?'ամեն մեկնաբանություն = 1 SHOOT ⚽':'ամեն '+need+' մեկնաբանություն = 1 SHOOT ⚽')+'</span>';
+  const ru='ПИШИ <b>«'+CL+'»</b> ИЛИ <b>«'+CR+'»</b><span class="s">'+(one?'каждый комментарий = 1 SHOOT ⚽':'каждые '+need+' комментария = 1 SHOOT ⚽')+'</span>';
+  const en='TYPE <b>"'+CL+'"</b> or <b>"'+CR+'"</b><span class="s">'+(one?'1 comment = 1 SHOOT ⚽':need+' comments = 1 SHOOT ⚽')+'</span>';
   try{ b.innerHTML = cfg.lang==="hy" ? hy : cfg.lang==="ru" ? ru : en; }catch(e){ try{ b.textContent = "💬 «"+CL+"» / «"+CR+"»"; }catch(e2){} }
   cfg.showHint = true;          // 💬 միշտ երևում է
   b.hidden = false;
@@ -1443,7 +1440,7 @@ for(const [t,id] of [[0,"l"],[1,"r"]]){
   $(id+"_clr").onclick=()=>{ SND[t]=null; try{ localStorage.removeItem("mvr_snd"+t); }catch(e){} $(id+"_snd").value=""; sndUI(); loadClips(); };
 }
 /* ---- music UI ---- */
-if($("chatL")) $("chatL").addEventListener("input",()=>{ const e=$("chatEx"); if(e) e.textContent=$("chatL").value||"Messi"; });
+if($("chatL")) $("chatL").addEventListener("input",()=>{ const e=$("chatEx"); if(e) e.textContent=$("chatL").value||"M"; });
 function musFilesUI(){
   const sel=$("musicTrack"); if(!sel) return;
   const cur=Number(cfg.musicPick);
