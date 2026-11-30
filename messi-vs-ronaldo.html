@@ -1200,63 +1200,11 @@ function drawField(l){
   drawBall(dx, ground-br+gh*0.1+ball.y, br);
   g.restore();
 }
-// ⚡ Կայծակի էֆեկտներ այն կողմի կիսադաշտում, ով հարված է ստացել
-let slFrame=0;
-function noise1(n){ const v=Math.sin(n*127.1)*43758.5453; return v-Math.floor(v); }
-function drawSideBolts(t,l){
-  const r=R[t];
-  if(!(r.scared>0.02) || r.fly>0) return;
-  const dx=DX(), y=l.bfY, h=l.bfH, ground=groundY(l);
-  const side=t===0?0:dx, sideW=t===0?dx:W-dx;
-  const cx=side+sideW*0.5, cy=ground-h*0.34;
-  const s=Math.min(1,(r.scared||0)/0.25);
-  const flick=0.55+0.45*noise1(slFrame*0.7+t*3.3);
-  // կիսադաշտի լուսավոր փայլատակում
-  g.save();
-  const gr=g.createRadialGradient(cx,cy,0,cx,cy,sideW*1.05);
-  gr.addColorStop(0,`rgba(205,242,255,${(0.30*s*flick).toFixed(3)})`);
-  gr.addColorStop(0.55,`rgba(140,205,255,${(0.12*s*flick).toFixed(3)})`);
-  gr.addColorStop(1,"rgba(140,205,255,0)");
-  g.fillStyle=gr; g.fillRect(side,y,sideW,h);
-  g.restore();
-  // զիգզագ կայծակներ՝ 4 հատ, ամբողջ կիսադաշտով
-  g.save(); g.lineCap="round"; g.lineJoin="round";
-  for(let b=0;b<4;b++){
-    const seed=t*17+b*3+1;
-    const bx=side+sideW*(0.16+0.225*b)+(noise1(seed)-0.5)*sideW*0.08;
-    const topY=y+h*0.01;
-    const botY=ground-h*(0.03+0.07*noise1(seed+5.5));
-    const segs=9, pts=[];
-    for(let i=0;i<=segs;i++){
-      const pr=i/segs;
-      const jit=(i&&i<segs)?(noise1(seed*13+i*7+Math.floor(slFrame/3))-0.5)*(sideW*0.14):0;
-      pts.push([bx+jit, topY+(botY-topY)*pr]);
-    }
-    const a=Math.min(1, s*flick*(0.6+0.4*noise1(seed+slFrame*0.4)));
-    const stroke=(w2,c2)=>{ g.strokeStyle=c2; g.lineWidth=w2; g.beginPath(); pts.forEach((pt,i)=> i?g.lineTo(pt[0],pt[1]):g.moveTo(pt[0],pt[1])); g.stroke(); };
-    g.shadowColor="rgba(170,232,255,1)"; g.shadowBlur=22*k;
-    stroke(10*k,`rgba(120,205,255,${(a*0.35).toFixed(3)})`);
-    stroke(4.2*k,`rgba(215,245,255,${(a*0.9).toFixed(3)})`);
-    stroke(1.8*k,`rgba(255,255,255,${a.toFixed(3)})`);
-    // ճյուղեր
-    g.shadowBlur=12*k;
-    for(const bi of [3,6]){
-      const p0=pts[bi]; const dirX=(noise1(seed+bi*7+slFrame*0.2)>0.5?1:-1)*sideW*0.055;
-      const bp=[[p0[0],p0[1]],[p0[0]+dirX*0.6,p0[1]+(botY-topY)*0.10],[p0[0]+dirX,p0[1]+(botY-topY)*0.19]];
-      const stroke2=(w2,c2)=>{ g.strokeStyle=c2; g.lineWidth=w2; g.beginPath(); bp.forEach((pt,i)=> i?g.lineTo(pt[0],pt[1]):g.moveTo(pt[0],pt[1])); g.stroke(); };
-      stroke2(3.2*k,`rgba(200,240,255,${(a*0.6).toFixed(3)})`);
-      stroke2(1.4*k,`rgba(255,255,255,${(a*0.8).toFixed(3)})`);
-    }
-  }
-  g.restore();
-}
 function drawPlayers(l){
   const y=l.bfY, h=l.bfH, dx=DX(), ground=groundY(l), gh=y+h-ground;
   g.save(); rr(0,0,W,H,0); g.clip();
   const u=Math.min(h*0.075, W*(cfg.fill&&l.portrait?0.085:0.058));
   const gap=0.12*u;
-  slFrame++;
-  for(let t=0;t<2;t++) drawSideBolts(t,l);
   for(let t=0;t<2;t++){
     const dir=t===0?1:-1, px=dx-dir*(WALL*u+gap), gy=ground+gh*0.12, f=R[t].fly;
     if(f>0){ if(f>=1) continue; g.save(); const out=-dir; const cx=px+out*f*W*0.7, cy=gy-4.5*u-Math.sin(f*Math.PI)*h*0.55;
