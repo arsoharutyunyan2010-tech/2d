@@ -117,6 +117,7 @@
   <label class="chk"><input type="checkbox" id="musicOn"> Ֆոնային երաժշտություն միացված</label>
   <div class="row"><input type="file" id="musicFiles" accept="audio/*,audio/mpeg,audio/mp4,.mp3,.m4a,.wav,.ogg,.aac" multiple><button class="b" id="musicClr" style="flex:.4">Ջնջել</button></div>
   <div class="hint" id="musicSt"></div>
+  <div class="hint">💾 Ավելացրած երգերը <b>պահվում են հենց այս հեռախոսում/բրաուզերում</b> — էջը թարմացնելուց կամ փակելուց հետո մնում են, պետք չէ նորից ավելացնել։ Չեն տեղափոխվում ուրիշ բրաուզեր, և կջնջվեն, եթե մաքրես բրաուզերի տվյալները («Clear site data»)։</div>
   <button class="b" id="sndTest" style="width:100%;margin:2px 0 6px">🔊 Ստուգել ձայնը (և գրառել լոգում)</button>
   <div class="hint">📱 <b>Հեռախոսով</b> էկրանի ցուցադրմամբ (Mobile Gaming) TikTok-ը հաճախ <b>չի փոխանցում</b> բրաուզերի ձայնը՝ քո հեռախոսով լսվում է, բայց LIVE-ում՝ ոչ։ LIVE-ը սկսելիս միացրու <b>«Device audio / Internal audio»</b>-ն, կամ (ամենահուսալի) հեռարձակիր <b>PC-ով</b>՝ TikTok LIVE Studio / PRISM / OBS + browser source + desktop audio։</div>
   <label>Ո՞րն հնչի</label><select id="musicTrack"></select>
@@ -1468,7 +1469,9 @@ function musUI(){
   if(st){
     const pick=Number(cfg.musicPick);
     st.textContent = mp3s.length
-      ? ("✅ "+mp3s.length+" երգ պատրաստ է"+(pick>=0&&pick<MP3NAMES.length ? " · ընտրվածը՝ «"+MP3NAMES[pick]+"»" : " · հերթով"))
+      ? ("✅ "+mp3s.length+" երգ պատրաստ է"+(pick>=0&&pick<MP3NAMES.length ? " · ընտրվածը՝ «"+MP3NAMES[pick]+"»" : " · հերթով")
+         +(typeof indexedDB!=="undefined" ? " · 💾 պահված է այս բրաուզերում" : " · ⚠️ պահպանումը հասանելի չէ")
+         +(musStoreWarn ? " · "+musStoreWarn : ""))
       : "Դեռ երգ չկա — սեղմիր «Ընտրել» և դիր քո mp3-ները";
   }
 }
@@ -1486,18 +1489,31 @@ $("mus").onclick=()=>{ audio(); cfg.musicOn=!cfg.musicOn; saveCfg(); musUI(); mu
 
 /* ---- 🎵 քո mp3-ները՝ բեռնում + պահպանում հեռախոսում (IndexedDB) ---- */
 const MP3NAMES=[];
+// առանձին decode-կոնտեքստ. ձայնն անջատված լինելիս էլ երգը պահպանվում ու վերծանվում է
+let decAc=null;
+function decodeCtx(){ if(decAc) return decAc; try{ decAc=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ decAc=null; } return decAc; }
+function decodeAb(ab){ const c=decodeCtx(); if(!c) return Promise.reject(new Error("no-audio")); return new Promise((res,rej)=>c.decodeAudioData(ab,res,rej)); }
+let musStoreWarn="";
 function musAdd(files){
   const list=[...(files||[])].slice(0,12);
   if(!list.length) return Promise.resolve(0);
-  const a=audio(); if(!a) return Promise.resolve(0);
   return Promise.all(list.map(f=>new Promise(res=>{
     const nm=f.name.replace(/\.[a-z0-9]+$/i,"");
-    f.arrayBuffer().then(ab=>a.decodeAudioData(ab,
-      buf=>{ mp3s.push(buf); MP3NAMES.push(nm); idbSave(nm,ab).then(()=>res(1)).catch(()=>res(1)); },
-      ()=>res(0))).catch(()=>res(0));
+    f.arrayBuffer().then(async ab=>{
+      // ⚠️ decodeAudioData-ն «դատարկում/կտրում» է իրեն տրված բուֆերը,
+      // դրա համար պահպանելու համար վերցնում ենք ՊԱՏՃԵՆԸ (հին տարբերակում դրա պատճառով երգը չէր պահպանվում)
+      let keep; try{ keep=ab.slice(0); }catch(e){ keep=ab; }
+      let buf=null;
+      try{ buf=await decodeAb(ab); }catch(e){ buf=null; }
+      if(buf){ mp3s.push(buf); MP3NAMES.push(nm); }
+      try{ await idbSave(nm, keep); musStoreWarn=""; }
+      catch(e){ musStoreWarn="⚠️ չհաջողվեց պահել"; }
+      res(buf?1:0);
+    }).catch(()=>res(0));
   }))).then(()=>{
     if(cfg.musicPick>=mp3s.length) cfg.musicPick=-1;
-    cfg.musicOn=true; saveCfg(); mp3Idx=0; musUI(); musicStart();
+    if(mp3s.length) cfg.musicOn=true;
+    saveCfg(); mp3Idx=0; musUI(); if(mp3s.length) musicStart();
     return mp3s.length;
   });
 }
@@ -1515,23 +1531,26 @@ $("musicClr").onclick=()=>{ mp3s.length=0; MP3NAMES.length=0; $("musicFiles").va
 /* IndexedDB՝ երգերը չկորչեն էջը փակելուց */
 const MDB="mvr_music_v1", MSTORE="files";
 function idbOpen(){ return new Promise((res,rej)=>{ try{ const r=indexedDB.open(MDB,1); r.onupgradeneeded=()=>{ try{ r.result.createObjectStore(MSTORE); }catch(e){} }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }); }
-function idbSave(name,buf){ if(typeof indexedDB==="undefined") return Promise.resolve(); return idbOpen().then(db=>new Promise((res,rej)=>{ const tx=db.transaction(MSTORE,"readwrite"); tx.objectStore(MSTORE).put(buf,name); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); })).catch(()=>{}); }
+function idbSave(name,buf){ if(typeof indexedDB==="undefined") return Promise.resolve(); return idbOpen().then(db=>new Promise((res,rej)=>{ try{ const tx=db.transaction(MSTORE,"readwrite"); tx.objectStore(MSTORE).put(buf,name); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error||new Error("idb")); }catch(e){ rej(e); } })); }
+function idbDel(name){ if(typeof indexedDB==="undefined") return Promise.resolve(); return idbOpen().then(db=>new Promise(res=>{ try{ const tx=db.transaction(MSTORE,"readwrite"); tx.objectStore(MSTORE).delete(name); tx.oncomplete=()=>res(); tx.onerror=()=>res(); }catch(e){ res(); } })).catch(()=>{}); }
 function idbAll(){ if(typeof indexedDB==="undefined") return Promise.resolve([]); return idbOpen().then(db=>new Promise((res,rej)=>{ const out=[]; const tx=db.transaction(MSTORE,"readonly"); const c=tx.objectStore(MSTORE).openCursor(); c.onsuccess=e=>{ const k=e.target.result; if(k){ out.push([k.key,k.value]); k.continue(); } else res(out); }; c.onerror=()=>rej(c.error); })).catch(()=>[]); }
 function idbClear(){ if(typeof indexedDB==="undefined") return Promise.resolve(); return idbOpen().then(db=>new Promise(res=>{ const tx=db.transaction(MSTORE,"readwrite"); tx.objectStore(MSTORE).clear(); tx.oncomplete=()=>res(); tx.onerror=()=>res(); })).catch(()=>{}); }
 let musicRestored=false;
 async function restoreMusic(){
   if(musicRestored || mp3s.length) return;
-  const a=audio(); if(!a) return;            // ձայնը դեռ արգելափակված է → կփորձենք առաջին հպումից
   musicRestored=true;
   const list=await idbAll();
   if(!list.length){ musUI(); return; }
   for(const [nm,ab] of list){
+    // հին տարբերակը երբեմն պահել է դատարկ (կտրված) բուֆեր՝ այդպիսիները մաքրում ենք
+    if(!ab || (ab.byteLength||0)<64){ idbDel(nm); continue; }   // դատարկ/կոտրված գրառում
     try{
-      const buf=await new Promise((res,rej)=>a.decodeAudioData(ab,res,rej));
+      const buf=await decodeAb(ab);
       mp3s.push(buf); MP3NAMES.push(nm);
-    }catch(e){}
+    }catch(e){ idbDel(nm); }
   }
-  musUI(); musicStart();
+  if(Number(cfg.musicPick)>=mp3s.length) cfg.musicPick=-1;
+  musUI(); if(mp3s.length) musicStart();
 }
 addEventListener("pointerdown",()=>{
   // առաջին հպումից հետո ձայնը թույլատրված է՝ վերականգնում/միացնում ենք երաժշտությունը
