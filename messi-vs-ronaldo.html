@@ -119,7 +119,12 @@
   <div class="hint" id="musicSt"></div>
   <div class="hint">💾 Ավելացրած երգերը <b>պահվում են հենց այս հեռախոսում/բրաուզերում</b> — էջը թարմացնելուց կամ փակելուց հետո մնում են, պետք չէ նորից ավելացնել։ Չեն տեղափոխվում ուրիշ բրաուզեր, և կջնջվեն, եթե մաքրես բրաուզերի տվյալները («Clear site data»)։</div>
   <button class="b" id="sndTest" style="width:100%;margin:2px 0 6px">🔊 Ստուգել ձայնը (և գրառել լոգում)</button>
-  <div class="hint">📱 <b>Հեռախոսով</b> էկրանի ցուցադրմամբ (Mobile Gaming) TikTok-ը հաճախ <b>չի փոխանցում</b> բրաուզերի ձայնը՝ քո հեռախոսով լսվում է, բայց LIVE-ում՝ ոչ։ LIVE-ը սկսելիս միացրու <b>«Device audio / Internal audio»</b>-ն, կամ (ամենահուսալի) հեռարձակիր <b>PC-ով</b>՝ TikTok LIVE Studio / PRISM / OBS + browser source + desktop audio։</div>
+  <button class="b" id="beepTest" style="width:100%;margin:2px 0 6px">🔔 Թեստ՝ 20 վրկ ձայն LIVE-ում</button>
+  <div class="hint">📱 <b>Հեռախոսով դիտողը ձայն չի՞ լսում։</b> Քո հեռախոսով լսվում է, բայց LIVE-ում՝ ոչ, որովհետև TikTok-ը հեռախոսից հեռարձակելիս լռելյայն փոխանցում է <b>միայն խոսափողի</b> ձայնը, ոչ թե բրաուզերի։ Կարգը՝<br>
+  1) LIVE սկսելիս ընտրիր <b>«Էկրանի հեռարձակում»</b> և միացրու <b>«Device audio / Internal audio»</b> (եթե այդ տարբերակը չկա — հեռախոսդ չի աջակցում)։<br>
+  2) Ավելի հուսալի հեռախոսային ճանապարհ՝ <b>PRISM Live Studio</b> (Android) → Screen + <b>internal audio</b>։<br>
+  3) Ամենահուսալի՝ հեռարձակում <b>PC-ով</b>՝ TikTok LIVE Studio / OBS → <b>Browser source</b> (այս էջը) + <b>Desktop audio</b>։<br>
+  4) Թեստ՝ սեղմիր վերևի <b>«🔔 Թեստ՝ 20 վրկ»</b> կոճակը և մյուս հեռախոսով բացիր քո լայվը — եթե բիփ-բիփ չես լսում, ձայնը չի փոխանցվում։</div>
   <label>Ո՞րն հնչի</label><select id="musicTrack"></select>
   <label>Երաժշտության ուժգնություն</label><input type="range" id="musicVol" min="0" max="1" step="0.05" style="width:100%">
   <div class="hint">⚠️ LIVE-ում մի՛ դիր հայտնի (իրավունքներով) երգեր — TikTok-ը ձայնը ճանաչում է և տալիս է <b>«Gifting suspended &amp; LIVE visibility restricted»</b> պատիժ։ Օգտագործիր իրավունքներից զերծ երաժշտություն կամ TikTok-ի Commercial Sounds։</div>
@@ -330,6 +335,10 @@ const sfx = {
   tick(){ tone(1200,.05,"square",.08); },
   cheer(){ duckMusic(1.4); noise(2.6,.28,1500,.4,0,.5); noise(2.2,.18,3000,.6,.2,.4); [523,659,784,1046].forEach((f,i)=>tone(f,.35,"triangle",.18,0,i*.12)); }
 };
+
+// 🔊 Աուդիոն «քարանում է», երբ էջը գնում է ֆոն (TikTok-ը բացելիս)․ պարբերաբար վերականգնում ենք,
+// որ LIVE-ի ձայնը չկտրվի։ Ոչինչ չի հնչեցնում, ուղղակի արթնացնում է AudioContext-ը։
+setInterval(()=>{ try{ if(ac && ac.state!=="running" && cfg.sound && ac.resume) ac.resume(); }catch(e){} }, 1500);
 
 /* ============ VOICES ============ */
 const SND=[null,null];
@@ -1390,7 +1399,7 @@ for(const [id,p] of binds){
 ["wsUrl","mode","cloudUser","cloudKey"].forEach(id=>$(id).addEventListener("change",connect));
 let wake=null; async function keepAwake(){ try{ if(navigator.wakeLock && !wake){ wake=await navigator.wakeLock.request("screen"); wake.addEventListener("release",()=>wake=null); } }catch(e){} }
 document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible"){ keepAwake(); if(!wsPaused && wsState!=="on" && wsState!=="manual"){ wsFail=0; connect(); } }
+  if(document.visibilityState==="visible"){ keepAwake(); try{ if(ac && ac.resume) ac.resume(); }catch(e){} if(!wsPaused && wsState!=="on" && wsState!=="manual"){ wsFail=0; connect(); } }
 });
 function sndUI(){ for(const [t,id] of [[0,"l"],[1,"r"]]) $(id+"_sndst").textContent = SND[t] ? "✅ քո ֆայլն է միացված" : "Հիմա՝ սկզբնական ձայնը (Ankara Messi / Siuuu)"; }
 /* ---- 💬 չատի հուշում՝ ինչ գրել (Messi / Cr7) + տեքստ pin-ի համար ---- */
@@ -1516,7 +1525,22 @@ if($("sndTest")) $("sndTest").onclick=()=>{
   try{ tone(880,0.18,"sine",0.35); setTimeout(()=>tone(660,0.22,"sine",0.35),200); }catch(e){}
   if(cfg.musicOn && mp3s.length && !mp3Src){ try{ musicStart(); }catch(e){} }
 };
+if($("beepTest")) $("beepTest").onclick=liveBeepTest;
 $("musicClr").onclick=()=>{ mp3s.length=0; MP3NAMES.length=0; $("musicFiles").value=""; mp3Idx=0; cfg.musicPick=-1; idbClear(); saveCfg(); musUI(); musicStart(); };
+
+/* 🔔 LIVE-ի ձայնի թեստ՝ 20 վայրկյան բիփ-բիփ, որ մյուս հեռախոսով ստուգես՝ դիտողը լսո՞ւմ է */
+let beepT=null;
+function liveBeepTest(){
+  const btn=$("beepTest"), stop=()=>{ if(beepT){ clearInterval(beepT); beepT=null; } if(btn) btn.textContent="🔔 Թեստ՝ 20 վրկ ձայն LIVE-ում"; };
+  if(beepT){ stop(); return; }
+  const a=audio(); if(!a) return;
+  let n=0;
+  const once=()=>{ try{ tone(880,.16,"sine",.40); setTimeout(()=>tone(1320,.14,"sine",.34),170); }catch(e){} };
+  once();
+  if(btn) btn.textContent="⏹ Կանգնեցնել թեստը";
+  logWS("🔔 LIVE ձայնի թեստ՝ 20 վրկ։ Բացիր լայվը մյուս հեռախոսով և լսիր՝ բիփ-բիփ կա՞։");
+  beepT=setInterval(()=>{ if(n++>=9){ stop(); return; } once(); }, 2000);
+}
 
 /* IndexedDB՝ երգերը չկորչեն էջը փակելուց */
 const MDB="mvr_music_v1", MSTORE="files";
