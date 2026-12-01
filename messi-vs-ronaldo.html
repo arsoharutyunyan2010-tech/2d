@@ -124,7 +124,8 @@
   1) LIVE սկսելիս ընտրիր <b>«Էկրանի հեռարձակում»</b> և միացրու <b>«Device audio / Internal audio»</b> (եթե այդ տարբերակը չկա — հեռախոսդ չի աջակցում)։<br>
   2) Ավելի հուսալի հեռախոսային ճանապարհ՝ <b>PRISM Live Studio</b> (Android) → Screen + <b>internal audio</b>։<br>
   3) Ամենահուսալի՝ հեռարձակում <b>PC-ով</b>՝ TikTok LIVE Studio / OBS → <b>Browser source</b> (այս էջը) + <b>Desktop audio</b>։<br>
-  4) Թեստ՝ սեղմիր վերևի <b>«🔔 Թեստ՝ 20 վրկ»</b> կոճակը և մյուս հեռախոսով բացիր քո լայվը — եթե բիփ-բիփ չես լսում, ձայնը չի փոխանցվում։</div>
+  4) Թեստ՝ սեղմիր վերևի <b>«🔔 Թեստ՝ 20 վրկ»</b> կոճակը և մյուս հեռախոսով բացիր քո լայվը — եթե բիփ-բիփ չես լսում, ձայնը չի փոխանցվում։<br>
+  <b>Samsung-ի դեպքում հատկապես ստուգիր.</b> ⓐ լայվը սկսելիս համակարգի պատուհանում միացրու <b>«Ձայնի փոխանցում / Share audio»</b> վանդակը (ամեն անգամ նորից է հարցնում), ⓑ անջատիր Bluetooth ականջակալները/ժամացույցը (Bluetooth-ի դեպքում սարքի ձայնը երբեք չի որսվում), ⓒ Կարգավորումներ → Մարտկոց → «Ֆոնային օգտագործման սահմանափակում» → Chrome-ը հանի «Քնող հավելվածներ» ցանկից, որ TikTok-ը բացելիս Chrome-ը չկանգնի։</div>
   <label>Ո՞րն հնչի</label><select id="musicTrack"></select>
   <label>Երաժշտության ուժգնություն</label><input type="range" id="musicVol" min="0" max="1" step="0.05" style="width:100%">
   <div class="hint">⚠️ LIVE-ում մի՛ դիր հայտնի (իրավունքներով) երգեր — TikTok-ը ձայնը ճանաչում է և տալիս է <b>«Gifting suspended &amp; LIVE visibility restricted»</b> պատիժ։ Օգտագործիր իրավունքներից զերծ երաժշտություն կամ TikTok-ի Commercial Sounds։</div>
@@ -303,12 +304,38 @@ function L(){
 
 /* ============ AUDIO ============ */
 let ac=null, master=null;
+// 🔇 Անլսելի «սրտի բաբախյուն». Մեդիա-էլեմենտը թույլ է տալիս, որ Android-ը Chrome-ին համարի
+// ակտիվ նվագարկող հավելված (չի քնեցնում ֆոնում), և դիտողի/LIVE-ի ձայնի որսումը չի կտրվում։
+function silentWavUrl(){
+  const sr=8000, n=Math.floor(sr*0.5), bytes=44+n*2, b=new Uint8Array(bytes), dv=new DataView(b.buffer);
+  const w=(o,t)=>{ for(let i=0;i<t.length;i++) b[o+i]=t.charCodeAt(i); };
+  w(0,"RIFF"); dv.setUint32(4,bytes-8,true); w(8,"WAVEfmt "); dv.setUint32(16,16,true);
+  dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,sr,true); dv.setUint32(28,sr*2,true);
+  dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,"data"); dv.setUint32(40,n*2,true);
+  let bin=""; for(let i=0;i<bytes;i++) bin+=String.fromCharCode(b[i]);
+  return "data:audio/wav;base64,"+btoa(bin);
+}
+let keepEl=null;
+function keepAlive(){
+  try{
+    if(keepEl){ if(keepEl.paused){ const pr=keepEl.play(); if(pr&&pr.catch) pr.catch(()=>{}); } return; }
+    if(!document.createElement || !document.body) return;
+    const a=document.createElement("audio");
+    a.src=silentWavUrl(); a.loop=true; a.volume=0.001; a.muted=false;
+    try{ a.setAttribute("playsinline",""); }catch(e){}
+    a.style.display="none";
+    document.body.appendChild(a);
+    const pr=a.play(); if(pr&&pr.catch) pr.catch(()=>{});
+    keepEl=a;
+  }catch(e){}
+}
 function audio(){
   if(!cfg.sound) return null;
   try{
     if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)(); master=ac.createGain(); master.connect(ac.destination); }
     if(ac.state==="suspended") ac.resume();
     master.gain.value = cfg.volume;
+    keepAlive();
     return ac;
   }catch(e){ return null; }
 }
@@ -1538,7 +1565,8 @@ function liveBeepTest(){
   const once=()=>{ try{ tone(880,.16,"sine",.40); setTimeout(()=>tone(1320,.14,"sine",.34),170); }catch(e){} };
   once();
   if(btn) btn.textContent="⏹ Կանգնեցնել թեստը";
-  logWS("🔔 LIVE ձայնի թեստ՝ 20 վրկ։ Բացիր լայվը մյուս հեռախոսով և լսիր՝ բիփ-բիփ կա՞։");
+  let kst="?"; try{ kst = keepEl ? (keepEl.paused?"կանգնած":"միացած") : "չկա"; }catch(e){}
+  logWS("🔔 LIVE ձայնի թեստ՝ 20 վրկ · AudioContext="+a.state+" · ձայնի արթնացում՝ "+kst+"։ Բացիր լայվը մյուս հեռախոսով և լսիր՝ բիփ-բիփ կա՞։");
   beepT=setInterval(()=>{ if(n++>=9){ stop(); return; } once(); }, 2000);
 }
 
