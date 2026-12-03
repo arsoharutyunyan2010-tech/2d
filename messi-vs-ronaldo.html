@@ -72,6 +72,7 @@
     <button class="b" id="resetSeries">Զրոյացնել հաշիվը</button>
   </div>
   <label class="chk"><input type="checkbox" id="demo"> Դեմո ռեժիմ (կեղծ նվերներ՝ փորձարկելու համար)</label>
+  <label class="chk"><input type="checkbox" id="demoOffOnLive"> 🛡 Դեմոն ինքն անջատվի, երբ TikTok լայվը միանա</label>
   <label class="chk"><input type="checkbox" id="fill"> Խաղը լցնի ամբողջ էկրանը (միացրու, եթե LIVE-ում էկրանը մեծ է երևում և վերևից/ներքևից դատարկ տեղ կա)</label>
   <div class="hint">Ստեղներ՝ 1 / 2 = +1, 3 / 4 = սուպեր, R = նոր ռաունդ, S = այս պանելը։</div>
 
@@ -171,7 +172,7 @@ const DEFAULTS = {
   right: { name:"RONALDO", num:"7",  c1:"#D0202E", c2:"#0b6b3a", stripes:false, gifts:"Rose = 5\nRosa = 15" },
   ko:20, superAt:10, lang:"en", autoRestart:true, endPause:0.35,
   chatVotes:true, chatL:"M", chatR:"R", chatEvery:2, chatCooldown:0, showHint:true, hintPos:38,
-  fill:false, sound:true, volume:0.6, musicOn:true, musicTrack:0, musicPick:-1, musicVol:0.45, leftVol:1, rightVol:1, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY
+  fill:false, sound:true, volume:0.6, musicOn:true, demoOffOnLive:true, musicTrack:0, musicPick:-1, musicVol:0.45, leftVol:1, rightVol:1, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY
 };
 const KEY = "mvr_cfg_v3";
 let cfg = JSON.parse(JSON.stringify(DEFAULTS));
@@ -650,11 +651,11 @@ function connect(){
     try{ m=JSON.parse(ev.data); }
     catch(e){
       if(!seenTypes.has("__bin")){ seenTypes.add("__bin"); logWS("⛔ Տվյալը JSON չէ (հավանաբար protobuf) — այս ծառայության հետ խաղը չի աշխատի"); }
-      if(!wsGotData){ wsGotData=true; wsState="on"; updStatus(); logWS("📡 Կապը բաց է, բայց տվյալը binary է"); }
+      if(!wsGotData){ wsGotData=true; wsState="on"; liveArrived(); updStatus(); logWS("📡 Կապը բաց է, բայց տվյալը binary է"); }
       return;
     }
-    if(m && Array.isArray(m.messages)){ m.messages.forEach(handleLoose); if(!wsGotData){ wsGotData=true; wsState="on"; updStatus(); } return; }
-    if(!wsGotData){ wsGotData=true; wsState="on"; wsFail=0; updStatus(); logWS("📡 Առաջին տվյալը՝ "+(m.event||m.type||"?")); }
+    if(m && Array.isArray(m.messages)){ m.messages.forEach(handleLoose); if(!wsGotData){ wsGotData=true; wsState="on"; liveArrived(); updStatus(); } return; }
+    if(!wsGotData){ wsGotData=true; wsState="on"; wsFail=0; liveArrived(); updStatus(); logWS("📡 Առաջին տվյալը՝ "+(m.event||m.type||"?")); }
     const nm=String(m.event||m.type||"").toLowerCase();
     if(m.error || nm==="error" || nm==="handshake" || nm==="disconnected" || nm==="streamend")
       logWS("⚠ Սերվերից՝ "+JSON.stringify(m).slice(0,170));
@@ -849,7 +850,7 @@ window.mvrDbg = {   // թեստերի համար (չի ազդում խաղի վ�
   get trackNames(){return MP3NAMES.slice()},
   get partsN(){return parts.length}, get pendingN(){return pending.length}, get popsN(){return pops.length}, get logN(){return wsLog.length},
   get mp3Count(){return mp3s.length}, get mp3Names(){return MP3NAMES.slice()},
-  musAdd:(f)=>musAdd(f), restoreMusic:()=>restoreMusic(), setDemo:(v)=>setDemo(!!v), get demoOn(){return demoOn}, get popList(){return pops.slice(-8).map(p=>({pts:p.pts, demo:!!p.demo, nick:p.nick}))},
+  musAdd:(f)=>musAdd(f), restoreMusic:()=>restoreMusic(), setDemo:(v)=>setDemo(!!v), liveArrived:()=>liveArrived(), get demoOn(){return demoOn}, get popList(){return pops.slice(-8).map(p=>({pts:p.pts, demo:!!p.demo, nick:p.nick}))},
   musicStart:()=>musicStart(),
   get hintPx(){return HINT_PX}, hintGeo:()=>hintGeo(), hintUI:()=>hintUI(), pinText:()=>pinText(),
   get waitT(){return waitT}, tick:(dt)=>{ update(dt==null?1/60:dt); }
@@ -868,6 +869,15 @@ function demoStep(){
   demoTimer=setTimeout(demoStep, 2100+Math.random()*2600);     // հանգիստ ռիթմ՝ 2.1–4.7 վ
 }
 function setDemo(v){ demoOn=v; clearTimeout(demoTimer); if(v) demoStep(); }
+// 🛡 Երբ իրական LIVE-ի կապը միանում է, դեմոն ինքնաշխատ անջատվում է (կեղծ անվանուններ էկրանին չհայտնվեն)
+function liveArrived(){
+  try{
+    if(!cfg.demoOffOnLive || !demoOn) return;
+    setDemo(false);
+    try{ const d=$("demo"); if(d) d.checked=false; }catch(e){}
+    logWS("🛡 Դեմոն ինքն անջատվեց — լայվը միացած է, էկրանին հիմա միայն իրական իրադարձությունները");
+  }catch(e){}
+}
 
 /* ============ CHARACTER ============ */
 const V=(x,y)=>({x,y});
@@ -1413,7 +1423,7 @@ const binds=[["l_name","left.name"],["l_num","left.num"],["l_c1","left.c1"],["l_
   ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["fill","fill"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
 const getP=(p)=>p.split(".").reduce((o,kk)=>o[kk],cfg);
 const setP=(p,v)=>{ const ks=p.split("."), last2=ks.pop(); ks.reduce((o,kk)=>o[kk],cfg)[last2]=v; };
-function fillForm(){ sndUI(); for(const [id,p] of binds){ const el=$(id), v=getP(p); if(el.type==="checkbox") el.checked=!!v; else el.value=v; } $("demo").checked=demoOn; updStatus(); hintUI(); musUI(); }
+function fillForm(){ sndUI(); for(const [id,p] of binds){ const el=$(id), v=getP(p); if(el.type==="checkbox") el.checked=!!v; else el.value=v; } $("demo").checked=demoOn; try{ if($("demoOffOnLive")) $("demoOffOnLive").checked=!!cfg.demoOffOnLive; }catch(e){} updStatus(); hintUI(); musUI(); }
 for(const [id,p] of binds){
   const el=$(id);
   el.addEventListener(el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input", ()=>{
@@ -1686,6 +1696,7 @@ cv.addEventListener("pointerdown",e=>{ audio(); loadClips(); keepAwake(); showGe
 cv.addEventListener("pointerup",e=>{ if(!tap||tap.id!==e.pointerId) return; const big=performance.now()-tap.at>=450; const rs=rules[tap.t]; const sup=rs.filter(r=>(r.pts??0)>=cfg.superAt).sort((a,b)=>a.pts-b.pts)[0]; const r=big?sup:rs[0]; score(tap.t, big?(sup?sup.pts:cfg.superAt):(rs[0]&&rs[0].pts||1), {gift:r?r.label:"", combo:1}); tap=null; });
 cv.addEventListener("pointercancel",()=>tap=null);
 $("demo").onchange=e=>setDemo(e.target.checked);
+if($("demoOffOnLive")) $("demoOffOnLive").onchange=e=>{ cfg.demoOffOnLive=!!e.target.checked; saveCfg(); };
 $("newRound").onclick=()=>newRound();
 $("resetSeries").onclick=()=>{ series=[0,0]; roundNo=0; newRound(); };
 $("resetCfg").onclick=()=>{ cfg=JSON.parse(JSON.stringify(DEFAULTS)); saveCfg(); rebuildRules(); fillForm(); };
