@@ -50,6 +50,9 @@
   #panel .hint{color:#8d98bb;font-size:12.5px;line-height:1.45}
   #st{font-weight:bold}
   #close{float:right;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+.accs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.accb{flex:0 0 auto;padding:6px 10px;border-radius:999px;border:1px solid #cfd4dc;background:#fff;color:#333;font-size:12px;font-weight:600}
+.accb.on{background:#111;color:#fff;border-color:#111}
 </style>
 </head>
 <body>
@@ -144,7 +147,7 @@
   <label class="chk"><input type="checkbox" id="tapControl"> Սեղմումով կառավարում դաշտի վրա</label>
   <div class="hint">📱 Ձեռքով ռեժիմ՝ սեղմիր դաշտի <b>ձախ</b> կեսին = ձախ թիմ +1, <b>աջ</b> կեսին = աջ թիմ +1։ Ամեն ինչ ավտոմատ է նաև հեռախոսով․ էկրանին հավելյալ կոճակներ պետք չեն։</div>
   <div id="boxTik"><label>TikFinity WebSocket հասցե</label><input type="text" id="wsUrl"></div>
-  <div id="boxCloud"><div class="row"><div><label>Քո TikTok username-ը (առանց @)</label><input type="text" id="cloudUser"></div></div><label>tik.tools API բանալի</label><input type="text" id="cloudKey"><div class="hint">✅ Քո հաշիվը արդեն լրացված է (username + բանալի)։ Ծառայությունը TikTok-ինը չէ, անվճար է միայն փորձնական շրջանում։</div></div>
+  <div id="boxCloud"><div class="row"><div><label>Քո TikTok username-ը (առանց @)</label><input type="text" id="cloudUser"><div id="accChips" class="accs"></div></div></div><label>tik.tools API բանալի</label><input type="text" id="cloudKey"><div class="hint">✅ Քո հաշիվը արդեն լրացված է (username + բանալի)։ Ծառայությունը TikTok-ինը չէ, անվճար է միայն փորձնական շրջանում։</div></div>
 
   <h3>Ինչու է կապը կարմիր (ախտորոշում)</h3>
   <div class="hint">Այստեղ գրվում է ամեն մի փորձ՝ կոդերով։ Եթե կարմիր է մնում, սեղմիր «Պատճենել» ու ուղարկիր ինձ այս տեքստը։</div>
@@ -172,7 +175,7 @@ const DEFAULTS = {
   right: { name:"RONALDO", num:"7",  c1:"#D0202E", c2:"#0b6b3a", stripes:false, gifts:"Rose = 5\nRosa = 15" },
   ko:20, superAt:10, lang:"en", autoRestart:true, endPause:0.35,
   chatVotes:true, chatL:"M", chatR:"R", chatEvery:2, chatCooldown:0, showHint:true, hintPos:38,
-  fill:false, sound:true, volume:0.6, musicOn:true, demoOffOnLive:true, musicTrack:0, musicPick:-1, musicVol:0.45, leftVol:1, rightVol:1, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY
+  fill:false, sound:true, volume:0.6, musicOn:true, demoOffOnLive:true, musicTrack:0, musicPick:-1, musicVol:0.45, leftVol:1, rightVol:1, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY, recentUsers:[]
 };
 const KEY = "mvr_cfg_v3";
 let cfg = JSON.parse(JSON.stringify(DEFAULTS));
@@ -205,6 +208,29 @@ try{
   if(localStorage.getItem("mvr_key_v1")!=="1"){ cfg.mode = "cloud"; localStorage.setItem("mvr_key_v1","1"); }
 }catch(e){}
 function deepMerge(a,b){ for(const k in b){ if(b[k] && typeof b[k]==="object" && !Array.isArray(b[k]) && a[k]) deepMerge(a[k],b[k]); else a[k]=b[k]; } return a; }
+// 🗂 Հիշում ենք վերջին ալիքները (օր.՝ հին և նոր հաշիվ)՝ մեկ սեղմումով փոխելու համար
+function rememberUser(u){
+  u=String(u||"").replace(/^@/,"").trim(); if(!u) return;
+  try{
+    let l=(cfg.recentUsers||[]).filter(x=>x&&x!==u); l.unshift(u);
+    cfg.recentUsers=l.slice(0,5); saveCfg(); renderAccounts();
+  }catch(e){}
+}
+function renderAccounts(){
+  const box=$("accChips"); if(!box) return;
+  const list=(cfg.recentUsers||[]).filter(Boolean);
+  box.innerHTML="";
+  if(!list.length){ box.style.display="none"; return; }
+  box.style.display="flex";
+  const cur=String(cfg.cloudUser||"").replace(/^@/,"").trim();
+  list.forEach(u=>{
+    const b=document.createElement("button");
+    b.className="accb"+(u===cur?" on":"");
+    b.textContent="@"+u; b.title="Անցնել այս ալիքին";
+    b.onclick=()=>{ cfg.cloudUser=u; saveCfg(); const el=$("cloudUser"); if(el) el.value=u; renderAccounts(); connect(); };
+    box.appendChild(b);
+  });
+}
 function saveCfg(){ try{ localStorage.setItem(KEY, JSON.stringify(cfg)); }catch(e){} }
 
 const STR = {
@@ -626,6 +652,7 @@ function connect(){
   if(cfg.mode==="generic"){ label="այլ WS · "+cfg.wsUrl; }
   if(cfg.mode==="cloud"){
     const u=(cfg.cloudUser||"").replace(/^@/,"").trim();
+    if(u) rememberUser(u);
     if(!u||!cfg.cloudKey){ wsState="nouser"; updStatus(); logWS("⏸ Չմիացա — username կամ API բանալին դատարկ է"); return; }
     url="wss://api.tik.tools?uniqueId="+encodeURIComponent(u)+"&apiKey="+encodeURIComponent(cfg.cloudKey.trim());
     label="api.tik.tools · @"+u+" · բանալի "+maskKey(cfg.cloudKey);
@@ -850,7 +877,7 @@ window.mvrDbg = {   // թեստերի համար (չի ազդում խաղի վ�
   get trackNames(){return MP3NAMES.slice()},
   get partsN(){return parts.length}, get pendingN(){return pending.length}, get popsN(){return pops.length}, get logN(){return wsLog.length},
   get mp3Count(){return mp3s.length}, get mp3Names(){return MP3NAMES.slice()},
-  musAdd:(f)=>musAdd(f), restoreMusic:()=>restoreMusic(), setDemo:(v)=>setDemo(!!v), liveArrived:()=>liveArrived(), get demoOn(){return demoOn}, get popList(){return pops.slice(-8).map(p=>({pts:p.pts, demo:!!p.demo, nick:p.nick}))},
+  musAdd:(f)=>musAdd(f), restoreMusic:()=>restoreMusic(), setDemo:(v)=>setDemo(!!v), liveArrived:()=>liveArrived(), setAcc:(v)=>{cfg.cloudUser=v; saveCfg(); renderAccounts();}, rememberUser:(u)=>rememberUser(u), get recentUsers(){return (cfg.recentUsers||[]).slice()}, get demoOn(){return demoOn}, get popList(){return pops.slice(-8).map(p=>({pts:p.pts, demo:!!p.demo, nick:p.nick}))},
   musicStart:()=>musicStart(),
   get hintPx(){return HINT_PX}, hintGeo:()=>hintGeo(), hintUI:()=>hintUI(), pinText:()=>pinText(),
   get waitT(){return waitT}, tick:(dt)=>{ update(dt==null?1/60:dt); }
@@ -1423,7 +1450,7 @@ const binds=[["l_name","left.name"],["l_num","left.num"],["l_c1","left.c1"],["l_
   ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["fill","fill"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
 const getP=(p)=>p.split(".").reduce((o,kk)=>o[kk],cfg);
 const setP=(p,v)=>{ const ks=p.split("."), last2=ks.pop(); ks.reduce((o,kk)=>o[kk],cfg)[last2]=v; };
-function fillForm(){ sndUI(); for(const [id,p] of binds){ const el=$(id), v=getP(p); if(el.type==="checkbox") el.checked=!!v; else el.value=v; } $("demo").checked=demoOn; try{ if($("demoOffOnLive")) $("demoOffOnLive").checked=!!cfg.demoOffOnLive; }catch(e){} updStatus(); hintUI(); musUI(); }
+function fillForm(){ sndUI(); for(const [id,p] of binds){ const el=$(id), v=getP(p); if(el.type==="checkbox") el.checked=!!v; else el.value=v; } renderAccounts(); $("demo").checked=demoOn; try{ if($("demoOffOnLive")) $("demoOffOnLive").checked=!!cfg.demoOffOnLive; }catch(e){} updStatus(); hintUI(); musUI(); }
 for(const [id,p] of binds){
   const el=$(id);
   el.addEventListener(el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input", ()=>{
