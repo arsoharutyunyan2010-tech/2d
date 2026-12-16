@@ -110,6 +110,14 @@
   <div class="row"><div><label>Քանի՞ մեկնաբանությանը = 1 SHOOT</label><input type="number" id="chatEvery" min="1" max="50"></div></div>
   <div class="hint">Օրինակ՝ 2 → ամեն 2 հատ «<span id="chatEx">M</span>» = 1 SHOOT Մեսսիին, ամեն 2 հատ «R» = 1 SHOOT Ռոնալդոյին։ Միայն M կամ R. ուրիշ բառեր/նշաններ չեն հաշվվում։ Մեծատառ/փոքրատառ կապ չունի։</div>
   <div class="hint">💬 Հուշումը (TYPE "M" or "R") միշտ երևում է խաղի վերևում և ինքն է հարմարվում էկրանի չափին։ Անջատել հնարավոր չէ։</div>
+
+  <h3>❤️ Լայքեր և նոր բաժանորդներ</h3>
+  <label class="chk"><input type="checkbox" id="likeOn"> Ամեն N լայքից +1 միավոր</label>
+  <div class="row"><div><label>Քանի՞ լայքից = 1 հարված</label><input type="number" id="likeEvery" min="1" max="100000"></div><div><label>Ու՞մ է գնում</label><select id="likeSide"><option value="0">Messi</option><option value="1">Ronaldo</option></select></div></div>
+  <div class="hint">❤️ Լայքերը հաշվվում են կուտակային՝ ամեն <span id="likeEx">10</span> լայքից հետո մեկ հարված (եթե միանգամից 30 լայք է գալիս՝ 3 հարված)։</div>
+  <label class="chk"><input type="checkbox" id="followOn"> Նոր բաժանորդից (Follow) միավոր</label>
+  <div class="row"><div><label>Քանի՞ միավոր բաժանորդից</label><input type="number" id="followPts" min="1" max="100"></div><div><label>Ու՞մ է գնում</label><select id="followSide"><option value="0">Messi</option><option value="1">Ronaldo</option></select></div></div>
+  <div class="hint">➕ Ամեն նոր բաժանորդ միանգամից միավոր է տալիս ընտրված թիմին։ Եթե միավորների քանակը ≥ «Սուպեր հարվածի» շեմից, կլինի SUPER KICK։</div>
   <button class="b" id="hintCopy" style="width:100%">📋 Պատճենել հուշումը (pin-ի համար)</button>
   <div class="hint" id="hintCopySt">Չատում ամրացրու (pin) այս տեքստը, որ նորեկները միանգամից տեսնեն՝ ինչ գրել։</div>
 
@@ -174,7 +182,7 @@ const DEFAULTS = {
   left:  { name:"MESSI",   num:"10", c1:"#75AADB", c2:"#1d2b53", stripes:true,  gifts:"TikTok = 5\nBFF Necklace / Friendship Necklace = 15" },
   right: { name:"RONALDO", num:"7",  c1:"#D0202E", c2:"#0b6b3a", stripes:false, gifts:"Rose = 5\nRosa = 15" },
   ko:20, superAt:10, lang:"en", autoRestart:true, endPause:0.35,
-  chatVotes:true, chatL:"M", chatR:"R", chatEvery:2, chatCooldown:0, showHint:true, hintPos:38,
+  chatVotes:true, chatL:"M", chatR:"R", chatEvery:2, likeOn:true, likeEvery:10, likeSide:0, followOn:true, followPts:1, followSide:1, chatCooldown:0, showHint:true, hintPos:38,
   fill:false, sound:true, volume:0.6, musicOn:true, demoOffOnLive:true, musicTrack:0, musicPick:-1, musicVol:0.45, leftVol:1, rightVol:1, wsUrl:"ws://localhost:21213/", mode:"cloud", tapControl:true, cloudUser:PRE_USER, cloudKey:PRE_KEY, recentUsers:[]
 };
 const KEY = "mvr_cfg_v3";
@@ -558,7 +566,7 @@ function score(t, pts, info){
   info=info||{};
   if(!(pts>0)) return;
   pts = Math.round(pts*100)/100;
-  if(!info.queued){ addPop(t, pts, info); playClip(t); }
+  if(!info.queued){ addPop(t, pts, info); if(!info.quiet) playClip(t); }
   // ⏳ Եթե ռաունդի ավարտի անիմացիան ա գնում՝ նվերը պահվում ա հերթում ու
   //    նոր ռաունդի առաջին վայրկյանին հաշվվում ա։
   if(phase!=="play"){
@@ -622,6 +630,7 @@ function spark(x,y){ if(parts.length>320) return; const a=Math.random()*Math.PI*
 let ws=null, wsState="off", wsTimer=null;
 const streaks=new Map(), chatCd=new Map();
 let chatCnt=[0,0];   // 💬 քանի մեկնաբանություն է հավաքվել յուրաքանչյուր թվի համար
+let likeAcc=0, likeTotal=0, lastLikeHitT=0;   // ❤️ կուտակված լայքեր (N-ական հարվածի համար) և վերջին ընդհանուր թիվը
 const wsLog=[];
 let wsTry=0, wsGotData=false, giftLogN=0, wsCode=0, wsReason="", wsFail=0, wsPaused=false;
 const WS_DELAYS=[3,6,12,25,45,60]; // աստիճանաբար ավելի հազվադեպ, որ օրական քվոտան չվառվի
@@ -842,6 +851,40 @@ function handle(type, d){
       score(hitT, hitPer*delta, Object.assign(u,{gift:name, combo:rc}));
       return;
     }
+  } else if(type==="like" && cfg.likeOn){
+    // ❤️ Լայքեր՝ կուտակային. ամեն N լայքից = 1 հարված ընտրված թիմին
+    const per=Math.max(1, Math.round(cfg.likeEvery||10));
+    let inc=+(d.likeCount||d.like_count||0);
+    const tot=+(d.totalLikeCount||d.total_like_count||0);
+    if(!inc && tot>0){
+      if(!likeTotal){ likeTotal=tot; return; }      // առաջին ընդհանուր թիվը պարզապես հիշում ենք (հին լայքերը չենք հաշվում)
+      inc=Math.max(0, tot-likeTotal);
+    }
+    if(tot>likeTotal) likeTotal=tot;
+    if(!(inc>0)) return;
+    likeAcc+=inc;
+    let hits=0;
+    while(likeAcc>=per && hits<50){ likeAcc-=per; hits++; }
+    if(hits>0){
+      const side=cfg.likeSide|0;
+      // ձայնը չափից շատ չհնչի՝ 1.4 վայրկյանում մեկ անգամից ավելի հաճախ չենք կրկնում
+      const nowL=performance.now(), quiet=(nowL-lastLikeHitT)<1400; lastLikeHitT=nowL;
+      score(side, hits, {user:"", nick:"", gift:"❤️ "+(per*hits)+" լայքեր", like:true, quiet});
+      if(giftLogN++<30) logWS("❤️"+inc+" լայք ("+likeAcc+"/"+per+") → "+(side?"RONALDO":"MESSI")+" +"+hits);
+    } else if(giftLogN++<30){
+      logWS("❤️ +"+inc+" լայք → "+likeAcc+"/"+per);
+    }
+  } else if((type==="follow" || type==="social") && cfg.followOn){
+    // ➕ Նոր բաժանորդ (Follow)՝ միավոր ընտրված թիմին
+    if(type==="social"){
+      const lab=String(d.label||d.socialType||d.eventType||"").toLowerCase();
+      if(lab.indexOf("follow")<0) return;          // share / այլ social իրադարձություններ՝ ոչ
+    }
+    const uf=userOf(d);
+    const pts=Math.max(1, Math.round(cfg.followPts||1));
+    const sideF=cfg.followSide|0;
+    score(sideF, pts, Object.assign(uf,{gift:"➕ follow"}));
+    if(giftLogN++<30) logWS("➕ Նոր բաժանորդ → "+(sideF?"RONALDO":"MESSI")+" +"+pts);
   } else if(type==="chat" && cfg.chatVotes){
     const u=userOf(d);
     // 💬 «M» / «R» — միայն այս տառերը; մնացած ամեն ինչ (բառեր, նշաններ, էմոջի) անտեսվում է
@@ -1447,17 +1490,20 @@ function updStatus(){ const m={on:"🟢 միացված է, նվերները գա
 }
 const binds=[["l_name","left.name"],["l_num","left.num"],["l_c1","left.c1"],["l_c2","left.c2"],["l_stripes","left.stripes"],["l_gifts","left.gifts"],
   ["r_name","right.name"],["r_num","right.num"],["r_c1","right.c1"],["r_c2","right.c2"],["r_stripes","right.stripes"],["r_gifts","right.gifts"],
-  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["fill","fill"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
+  ["ko","ko"],["superAt","superAt"],["lang","lang"],["chatVotes","chatVotes"],["chatL","chatL"],["chatR","chatR"],["chatEvery","chatEvery"],["likeOn","likeOn"],["likeEvery","likeEvery"],["likeSide","likeSide"],["followOn","followOn"],["followPts","followPts"],["followSide","followSide"],["fill","fill"],["sound","sound"],["volume","volume"],["l_vol","leftVol"],["r_vol","rightVol"],["musicOn","musicOn"],["musicVol","musicVol"],["wsUrl","wsUrl"],["mode","mode"],["tapControl","tapControl"],["cloudUser","cloudUser"],["cloudKey","cloudKey"]];
 const getP=(p)=>p.split(".").reduce((o,kk)=>o[kk],cfg);
 const setP=(p,v)=>{ const ks=p.split("."), last2=ks.pop(); ks.reduce((o,kk)=>o[kk],cfg)[last2]=v; };
-function fillForm(){ sndUI(); for(const [id,p] of binds){ const el=$(id), v=getP(p); if(el.type==="checkbox") el.checked=!!v; else el.value=v; } renderAccounts(); $("demo").checked=demoOn; try{ if($("demoOffOnLive")) $("demoOffOnLive").checked=!!cfg.demoOffOnLive; }catch(e){} updStatus(); hintUI(); musUI(); }
+function fillForm(){ sndUI(); for(const [id,p] of binds){ const el=$(id), v=getP(p); if(el.type==="checkbox") el.checked=!!v; else el.value=v; } renderAccounts(); $("demo").checked=demoOn; try{ if($("demoOffOnLive")) $("demoOffOnLive").checked=!!cfg.demoOffOnLive; }catch(e){} updStatus(); hintUI(); musUI(); try{ const le=$("likeEx"); if(le) le.textContent=Math.max(1,Math.round(cfg.likeEvery||10)); }catch(e){} }
 for(const [id,p] of binds){
   const el=$(id);
   el.addEventListener(el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color"?"change":"input", ()=>{
     let v = el.type==="checkbox" ? el.checked : el.value;
     if(el.type==="number"||el.type==="range") v=parseFloat(v)||0;
     if(p==="left.name"||p==="right.name") v=String(v).toUpperCase();
+    if(p==="likeSide"||p==="followSide") v=parseInt(v,10)||0;
+    if((p==="likeEvery"||p==="followPts") && !(v>0)) v=1;
     setP(p,v); saveCfg(); rebuildRules(); if(/chat|name|showHint|lang/.test(p)) hintUI();
+    if(p==="likeEvery"||p==="followPts"){ const le=$("likeEx"); if(le) le.textContent=Math.max(1,Math.round(cfg.likeEvery||10)); }
   });
 }
 ["wsUrl","mode","cloudUser","cloudKey"].forEach(id=>$(id).addEventListener("change",connect));
